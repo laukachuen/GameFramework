@@ -1,6 +1,7 @@
 #include "Graphics.h"
 #include <iostream>
 #include "Color.h"
+#include <DirectXTex.h>
 
 Graphics::Graphics(HWND hWnd, int width, int height, const std::wstring& shaderDirectory)
     : m_shaderDirectory(shaderDirectory), m_screenBuffer(std::make_unique<ScreenBuffer>(width, height))
