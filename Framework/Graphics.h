@@ -42,6 +42,8 @@ private:
     bool InitializeConstantBuffer();
 
     bool InitializeDepthStencil(int width, int height);
+    bool InitializeTexture();
+    bool InitializeSamplerState();
 
 private:
     std::wstring m_shaderDirectory;
@@ -56,7 +58,7 @@ private:
     struct Vertex
     {
         float x, y, z;
-        float r, g, b;
+        float u, v;
     };
 
     struct ConstantBuffer
@@ -87,6 +89,9 @@ private:
     Microsoft::WRL::ComPtr<ID3D11Buffer>           m_vertexBuffer;
     Microsoft::WRL::ComPtr<ID3D11Buffer>           m_constantBuffer;
     Microsoft::WRL::ComPtr<ID3D11Buffer>           m_indexBuffer;
+    Microsoft::WRL::ComPtr<ID3D11Texture2D>        m_texture;
+    Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> m_geometryTextureSRV;
+    Microsoft::WRL::ComPtr<ID3D11SamplerState>     m_geometrySamplerState;
 
     // Texture resources to hold the CPU pixel data
     Microsoft::WRL::ComPtr<ID3D11Texture2D>        m_dynamicTexture;

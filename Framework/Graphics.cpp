@@ -97,6 +97,20 @@ Graphics::Graphics(HWND hWnd, int width, int height, const std::wstring& shaderD
         MessageBox(hWnd, L"Failed to initialize constant buffer.", L"Error", MB_OK);
     }
 
+    if (!InitializeTexture())
+    {
+        MessageBox(hWnd, L"Failed to initialize texture.", L"Error", MB_OK);
+
+        return;
+    }
+
+    if (!InitializeSamplerState())
+    {
+        MessageBox(hWnd, L"Failed to initialize sampler state.", L"Error", MB_OK);
+
+        return;
+    }
+
     // =========================================================================
     // 3. Create Dynamic Texture for CPU Screen Buffer
     // =========================================================================
@@ -248,7 +262,7 @@ bool Graphics::InitializeHardwareShaders()
     D3D11_INPUT_ELEMENT_DESC layout[] =
     {
         { "POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0,  D3D11_INPUT_PER_VERTEX_DATA, 0 },
-        { "COLOR",    0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 12, D3D11_INPUT_PER_VERTEX_DATA, 0 }
+        { "TEXCOORD",    0, DXGI_FORMAT_R32G32_FLOAT, 0, 12, D3D11_INPUT_PER_VERTEX_DATA, 0 }
     };
 
     hr = m_device->CreateInputLayout(layout, 2, vsBlob->GetBufferPointer(), vsBlob->GetBufferSize(), m_inputLayout.GetAddressOf());
@@ -261,43 +275,62 @@ bool Graphics::InitializeGeometry()
     const Vertex vertices[] =
     {
         // Front face (Z = -0.5)
-        { -0.5f,  0.5f, -0.5f,  1.0f, 0.0f, 0.0f }, // 0
-        {  0.5f,  0.5f, -0.5f,  0.0f, 1.0f, 0.0f }, // 1
-        { -0.5f, -0.5f, -0.5f,  0.0f, 0.0f, 1.0f }, // 2
-        {  0.5f, -0.5f, -0.5f,  1.0f, 1.0f, 0.0f }, // 3
+        { -0.5f,  0.5f, -0.5f,  0.0f, 0.0f }, // 0
+        {  0.5f,  0.5f, -0.5f,  1.0f, 0.0f }, // 1
+        { -0.5f, -0.5f, -0.5f,  0.0f, 1.0f }, // 2
+        {  0.5f, -0.5f, -0.5f,  1.0f, 1.0f }, // 3
 
         // Back face (Z = +0.5)
-        { -0.5f,  0.5f,  0.5f,  1.0f, 0.0f, 1.0f }, // 4
-        {  0.5f,  0.5f,  0.5f,  0.0f, 1.0f, 1.0f }, // 5
-        { -0.5f, -0.5f,  0.5f,  1.0f, 1.0f, 1.0f }, // 6
-        {  0.5f, -0.5f,  0.5f,  0.5f, 0.5f, 0.5f }  // 7
+        {  0.5f,  0.5f,  0.5f,  0.0f, 0.0f }, // 4
+        { -0.5f,  0.5f,  0.5f,  1.0f, 0.0f }, // 5
+        {  0.5f, -0.5f,  0.5f,  0.0f, 1.0f }, // 6
+        { -0.5f, -0.5f,  0.5f,  1.0f, 1.0f }, // 7
+
+        // Left face (X = -0.5)
+        { -0.5f,  0.5f,  0.5f,  0.0f, 0.0f }, // 8
+        { -0.5f,  0.5f, -0.5f,  1.0f, 0.0f }, // 9
+        { -0.5f, -0.5f,  0.5f,  0.0f, 1.0f }, // 10
+        { -0.5f, -0.5f, -0.5f,  1.0f, 1.0f }, // 11
+
+        // Right face (X = +0.5)
+        {  0.5f,  0.5f, -0.5f,  0.0f, 0.0f }, // 12
+        {  0.5f,  0.5f,  0.5f,  1.0f, 0.0f }, // 13
+        {  0.5f, -0.5f, -0.5f,  0.0f, 1.0f }, // 14
+        {  0.5f, -0.5f,  0.5f,  1.0f, 1.0f }, // 15
+
+        // Top face (Y = +0.5)
+        { -0.5f,  0.5f,  0.5f,  0.0f, 0.0f }, // 16
+        {  0.5f,  0.5f,  0.5f,  1.0f, 0.0f }, // 17
+        { -0.5f,  0.5f, -0.5f,  0.0f, 1.0f }, // 18
+        {  0.5f,  0.5f, -0.5f,  1.0f, 1.0f }, // 19
+
+        // Bottom face (Y = -0.5)
+        { -0.5f, -0.5f, -0.5f,  0.0f, 0.0f }, // 20
+        {  0.5f, -0.5f, -0.5f,  1.0f, 0.0f }, // 21
+        { -0.5f, -0.5f,  0.5f,  0.0f, 1.0f }, // 22
+        {  0.5f, -0.5f,  0.5f,  1.0f, 1.0f }  // 23
     };
 
     const unsigned short indices[] =
     {
-        // Front face
-        0, 1, 2,
-        1, 3, 2,
 
-        // Back face
-        5, 4, 7,
-        4, 6, 7,
+        // Front
+        0,  1,  2,   1,  3,  2,
 
-        // Left face
-        4, 0, 6,
-        0, 2, 6,
+        // Back
+        4,  5,  6,   5,  7,  6,
 
-        // Right face
-        1, 5, 3,
-        5, 7, 3,
+        // Left
+        8,  9, 10,   9, 11, 10,
 
-        // Top face
-        4, 5, 0,
-        5, 1, 0,
+        // Right
+        12, 13, 14,  13, 15, 14,
 
-        // Bottom face
-        2, 3, 6,
-        3, 7, 6
+        // Top
+        16, 17, 18,  17, 19, 18,
+
+        // Bottom
+        20, 21, 22,  21, 23, 22
     };
 
     D3D11_BUFFER_DESC bd = {};
@@ -373,6 +406,62 @@ bool Graphics::InitializeDepthStencil(int width, int height)
     dsDesc.StencilEnable = FALSE;
 
     hr = m_device->CreateDepthStencilState(&dsDesc, m_depthStencilState.GetAddressOf());
+
+    return SUCCEEDED(hr);
+}
+
+bool Graphics::InitializeTexture()
+{
+    const unsigned char pixels[] =
+    {
+        255,   0,   0, 255, // Red
+          0, 255,   0, 255, // Green
+          0,   0, 255, 255, // Blue
+        255, 255, 255, 255  // White
+    };
+
+    D3D11_TEXTURE2D_DESC texDesc = {};
+    texDesc.Width = 2;
+    texDesc.Height = 2;
+    texDesc.MipLevels = 1;
+    texDesc.ArraySize = 1;
+    texDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
+    texDesc.SampleDesc.Count = 1;
+    texDesc.Usage = D3D11_USAGE_IMMUTABLE;
+    texDesc.BindFlags = D3D11_BIND_SHADER_RESOURCE;
+
+    D3D11_SUBRESOURCE_DATA initData = {};
+    initData.pSysMem = pixels;
+    initData.SysMemPitch = 2 * 4;
+
+    HRESULT hr = m_device->CreateTexture2D(&texDesc, &initData, m_texture.GetAddressOf());
+
+    if (FAILED(hr))
+    {
+        return false;
+    }
+
+    hr = m_device->CreateShaderResourceView(m_texture.Get(), nullptr, m_geometryTextureSRV.GetAddressOf());
+
+    return SUCCEEDED(hr);
+}
+
+bool Graphics::InitializeSamplerState()
+{
+    D3D11_SAMPLER_DESC sampDesc = {};
+
+    sampDesc.Filter = D3D11_FILTER_MIN_MAG_MIP_POINT;
+
+    sampDesc.AddressU = D3D11_TEXTURE_ADDRESS_CLAMP;
+    sampDesc.AddressV = D3D11_TEXTURE_ADDRESS_CLAMP;
+    sampDesc.AddressW = D3D11_TEXTURE_ADDRESS_CLAMP;
+
+    sampDesc.ComparisonFunc = D3D11_COMPARISON_NEVER;
+
+    sampDesc.MinLOD = 0.0f;
+    sampDesc.MaxLOD = D3D11_FLOAT32_MAX;
+
+    HRESULT hr = m_device->CreateSamplerState(&sampDesc, m_geometrySamplerState.GetAddressOf());
 
     return SUCCEEDED(hr);
 }
@@ -486,6 +575,9 @@ void Graphics::DrawGeometry(float x, float y, float z)
     m_deviceContext->VSSetShader(m_vertexShader.Get(), nullptr, 0);
     m_deviceContext->VSSetConstantBuffers(0, 1, m_constantBuffer.GetAddressOf());
     m_deviceContext->PSSetShader(m_pixelShader.Get(), nullptr, 0);
+
+    m_deviceContext->PSSetShaderResources(0, 1, m_geometryTextureSRV.GetAddressOf());
+    m_deviceContext->PSSetSamplers(0, 1, m_geometrySamplerState.GetAddressOf());
 
     // Draw the triangle
     m_deviceContext->DrawIndexed(36, 0, 0);
