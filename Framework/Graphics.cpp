@@ -413,36 +413,63 @@ bool Graphics::InitializeDepthStencil(int width, int height)
 
 bool Graphics::InitializeTexture()
 {
-    const unsigned char pixels[] =
-    {
-        255,   0,   0, 255, // Red
-          0, 255,   0, 255, // Green
-          0,   0, 255, 255, // Blue
-        255, 255, 255, 255  // White
-    };
+    // Load image from file
+    DirectX::ScratchImage image;
 
-    D3D11_TEXTURE2D_DESC texDesc = {};
-    texDesc.Width = 2;
-    texDesc.Height = 2;
-    texDesc.MipLevels = 1;
-    texDesc.ArraySize = 1;
-    texDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
-    texDesc.SampleDesc.Count = 1;
-    texDesc.Usage = D3D11_USAGE_IMMUTABLE;
-    texDesc.BindFlags = D3D11_BIND_SHADER_RESOURCE;
-
-    D3D11_SUBRESOURCE_DATA initData = {};
-    initData.pSysMem = pixels;
-    initData.SysMemPitch = 2 * 4;
-
-    HRESULT hr = m_device->CreateTexture2D(&texDesc, &initData, m_texture.GetAddressOf());
+    HRESULT hr = DirectX::LoadFromWICFile(
+        L"Assets/Sprites/Test.bmp",
+        DirectX::WIC_FLAGS_NONE,
+        nullptr,
+        image
+    );
 
     if (FAILED(hr))
     {
         return false;
     }
 
-    hr = m_device->CreateShaderResourceView(m_texture.Get(), nullptr, m_geometryTextureSRV.GetAddressOf());
+    // Get image data
+    const DirectX::Image* textureImage = image.GetImage(0, 0, 0);
+
+    if (!textureImage)
+    {
+        return false;
+    }
+
+    // Describe GPU texture
+    D3D11_TEXTURE2D_DESC texDesc = {};
+    texDesc.Width = static_cast<UINT>(textureImage->width);
+    texDesc.Height = static_cast<UINT>(textureImage->height);
+    texDesc.MipLevels = 1;
+    texDesc.ArraySize = 1;
+    texDesc.Format = textureImage->format;
+    texDesc.SampleDesc.Count = 1;
+    texDesc.Usage = D3D11_USAGE_IMMUTABLE;
+    texDesc.BindFlags = D3D11_BIND_SHADER_RESOURCE;
+
+    // Provide initial pixel data
+    D3D11_SUBRESOURCE_DATA initData = {};
+    initData.pSysMem = textureImage->pixels;
+    initData.SysMemPitch = static_cast<UINT>(textureImage->rowPitch);
+
+    // Create GPU texture
+    hr = m_device->CreateTexture2D(
+        &texDesc,
+        &initData,
+        m_texture.GetAddressOf()
+    );
+
+    if (FAILED(hr))
+    {
+        return false;
+    }
+
+    // Create shader resource view
+    hr = m_device->CreateShaderResourceView(
+        m_texture.Get(),
+        nullptr,
+        m_geometryTextureSRV.GetAddressOf()
+    );
 
     return SUCCEEDED(hr);
 }
