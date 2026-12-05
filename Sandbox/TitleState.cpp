@@ -17,7 +17,7 @@ TitleState::~TitleState() = default;
 
 void TitleState::Initialize()
 {
-    m_test.LoadBMP("Assets/Sprites/Test.bmp");
+    m_test.Load(L"Assets/Sprites/Test.bmp");
     m_font = std::make_unique<FreeTypeFont>("Assets/Fonts/kenney_kenney-fonts/Fonts/Kenney Mini Square Mono.ttf", 64);
 
     m_text = std::make_unique<Text>(*m_font, "Hello World", 200, 200, Color::Blue());

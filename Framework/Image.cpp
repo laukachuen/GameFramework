@@ -1,110 +1,79 @@
 #include "Image.h"
-#include <windows.h>
-#include <fstream>
-#include <cmath>
+#include <DirectXTex.h>
 
-bool Image::LoadBMP(const std::string& filepath)
+bool Image::Load(const std::wstring& filepath)
 {
-    OutputDebugStringA("\n=====================================\n");
-    OutputDebugStringA(">>> [BMP Debug] LoadBMP Started! <<<\n");
-    OutputDebugStringA("=====================================\n\n");
+    DirectX::ScratchImage scratchImage;
 
-    std::ifstream file(filepath, std::ios::binary);
-    if (!file)
-    {
-        OutputDebugStringA("[BMP Error] File NOT found!\n");
-        return false;
-    }
-
-    BMPFileHeader fileHeader{};
-    BMPInfoHeader infoHeader{};
-
-    file.read(reinterpret_cast<char*>(&fileHeader), sizeof(fileHeader));
-    file.read(reinterpret_cast<char*>(&infoHeader), sizeof(infoHeader));
-
-    // Check Magic Number (0x4D42 represents 'BM')
-    if (fileHeader.bfType != 0x4D42)
-    {
-        OutputDebugStringA("[BMP Error] Invalid BMP Magic Number!\n");
-        return false;
-    }
-
-    // Compression check: Accept 0 (BI_RGB) and 3 (BI_BITFIELDS, commonly exported by Aseprite)
-    if (infoHeader.biCompression != 0 && infoHeader.biCompression != 3)
-    {
-        OutputDebugStringA("[BMP Error] Unsupported compression format!\n");
-        return false;
-    }
-
-    // Bit depth check: Only support 24-bit (RGB) and 32-bit (RGBA)
-    if (infoHeader.biBitCount != 24 && infoHeader.biBitCount != 32)
-    {
-        OutputDebugStringA("[BMP Error] Unsupported bit count!\n");
-        return false;
-    }
-
-    m_width = infoHeader.biWidth;
-    m_height = std::abs(infoHeader.biHeight); 
-    m_pixels.resize(m_width * m_height);
-
-    char debugBuf[512];
-    sprintf_s(debugBuf,
-        "[BMP Header Check]\n"
-        "bfType (0x4D42 'BM') : 0x%X\n"
-        "bfOffBits            : %u\n"
-        "biWidth x Height     : %d x %d\n"
-        "biBitCount           : %u\n"
-        "biCompression        : %u\n\n",
-        fileHeader.bfType,
-        fileHeader.bfOffBits,
-        m_width, m_height,
-        infoHeader.biBitCount,
-        infoHeader.biCompression
+    HRESULT hr = DirectX::LoadFromWICFile(
+        filepath.c_str(),
+        DirectX::WIC_FLAGS_IGNORE_SRGB,
+        nullptr,
+        scratchImage
     );
-    OutputDebugStringA(debugBuf);
 
-    // Jump directly to the start of pixel data (e.g., offset byte 70)
-    file.seekg(fileHeader.bfOffBits, std::ios::beg);
-
-    // If biHeight is negative, image is stored top-down; otherwise bottom-up
-    const bool topDown = (infoHeader.biHeight < 0);
-    const bool is32Bit = (infoHeader.biBitCount == 32);
-
-    // Each row in 24-bit BMP must be padded to a multiple of 4 bytes
-    const int padding = is32Bit ? 0 : (4 - (m_width * 3) % 4) % 4;
-
-    for (int row = 0; row < m_height; ++row)
+    if (FAILED(hr))
     {
-        // Flip row index vertically for bottom-up BMPs to avoid upside-down texture
-        int y = topDown ? row : (m_height - 1 - row);
+        return false;
+    }
+
+    const DirectX::Image* image = scratchImage.GetImage(0, 0, 0);
+
+    if (!image)
+    {
+        return false;
+    }
+
+    // Standardize pixel format
+    DirectX::ScratchImage convertedImage;
+
+    if (image->format != DXGI_FORMAT_R8G8B8A8_UNORM)
+    {
+        hr = DirectX::Convert(
+            *image,
+            DXGI_FORMAT_R8G8B8A8_UNORM,
+            DirectX::TEX_FILTER_DEFAULT,
+            DirectX::TEX_THRESHOLD_DEFAULT,
+            convertedImage
+        );
+
+        if (FAILED(hr))
+        {
+            return false;
+        }
+
+        image = convertedImage.GetImage(0, 0, 0);
+
+        if (!image)
+        {
+            return false;
+        }
+    }
+
+    // Store image dimensions
+    m_width = static_cast<int>(image->width);
+    m_height = static_cast<int>(image->height);
+
+    m_pixels.resize(image->width * image->height);
+
+    // Copy pixel data
+    for (int y = 0; y < m_height; ++y)
+    {
+        const uint8_t* row = image->pixels + y * image->rowPitch;
 
         for (int x = 0; x < m_width; ++x)
         {
-            // BMP stores pixels in BGR(A) order
-            uint8_t b = file.get();
-            uint8_t g = file.get();
-            uint8_t r = file.get();
-            uint8_t a = 255;
+            const uint8_t* pixel = row + x * 4;
 
-            if (is32Bit)
-            {
-                a = file.get();
-            }
+            const uint8_t r = pixel[0];
+            const uint8_t g = pixel[1];
+            const uint8_t b = pixel[2];
+            const uint8_t a = pixel[3];
 
-            // Combine components into 0xAARRGGBB format and store into vector
             m_pixels[y * m_width + x] = Color(r, g, b, a);
-        }
-
-        // Skip padding bytes at the end of each row for 24-bit images
-        if (!is32Bit && padding > 0)
-        {
-            file.seekg(padding, std::ios::cur);
         }
     }
 
-    OutputDebugStringA("\n===================================================\n");
-    OutputDebugStringA(">>> [BMP Success] Texture loaded successfully! <<<\n");
-    OutputDebugStringA("===================================================\n\n");
     return true;
 }
 
