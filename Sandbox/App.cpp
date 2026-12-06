@@ -1,5 +1,4 @@
 #include "App.h"
-
 #include "TitleState.h"
 
 App::App()
@@ -7,6 +6,16 @@ App::App()
     , m_gameStateMgr(m_wnd.kbd, m_wnd.Gfx())
 {
     m_gameStateMgr.RequestStateChange(std::make_unique<TitleState>(m_gameStateMgr.GetContext()));
+    
+    if (!m_testTexture.Load(m_wnd.Gfx().GetDevice(), L"Assets/Sprites/Test.bmp"))
+    {
+        MessageBox(
+            nullptr,
+            L"Failed to load test texture.",
+            L"Error",
+            MB_OK
+        );
+    }
 }
 
 int App::Run()
@@ -43,10 +52,10 @@ void App::Render()
     m_wnd.Gfx().PresentBuffer(); 
 
     // Near cube
-    m_wnd.Gfx().DrawGeometry(-0.15f, 0.0f, 0.0f);
+    m_wnd.Gfx().DrawGeometry(m_testTexture, -0.15f, 0.0f, 0.0f);
 
     // Far cube
-    m_wnd.Gfx().DrawGeometry(0.15f, 0.0f, 1.0f);
+    m_wnd.Gfx().DrawGeometry(m_testTexture, 0.15f, 0.0f, 1.0f);
 
     m_wnd.Gfx().EndFrame();                        
 }

@@ -97,13 +97,6 @@ Graphics::Graphics(HWND hWnd, int width, int height, const std::wstring& shaderD
         MessageBox(hWnd, L"Failed to initialize constant buffer.", L"Error", MB_OK);
     }
 
-    if (!InitializeTexture())
-    {
-        MessageBox(hWnd, L"Failed to initialize texture.", L"Error", MB_OK);
-
-        return;
-    }
-
     if (!InitializeSamplerState())
     {
         MessageBox(hWnd, L"Failed to initialize sampler state.", L"Error", MB_OK);
@@ -410,14 +403,6 @@ bool Graphics::InitializeDepthStencil(int width, int height)
     return SUCCEEDED(hr);
 }
 
-bool Graphics::InitializeTexture()
-{
-    return m_geometryTexture.Load(
-        *m_device.Get(),
-        L"Assets/Sprites/Test.bmp"
-    );
-}
-
 bool Graphics::InitializeSamplerState()
 {
     D3D11_SAMPLER_DESC sampDesc = {};
@@ -482,7 +467,7 @@ void Graphics::PresentBuffer()
     m_deviceContext->Draw(4, 0);
 }
 
-void Graphics::DrawGeometry(float x, float y, float z)
+void Graphics::DrawGeometry(const Texture& texture, float x, float y, float z)
 {
     m_deviceContext->OMSetRenderTargets(1, m_renderTargetView.GetAddressOf(), m_depthStencilView.Get());
     m_deviceContext->OMSetDepthStencilState(m_depthStencilState.Get(), 0);
@@ -548,11 +533,16 @@ void Graphics::DrawGeometry(float x, float y, float z)
     m_deviceContext->VSSetConstantBuffers(0, 1, m_constantBuffer.GetAddressOf());
     m_deviceContext->PSSetShader(m_pixelShader.Get(), nullptr, 0);
 
-    m_geometryTexture.Bind(*m_deviceContext.Get());
+    texture.Bind(*m_deviceContext.Get());
     m_deviceContext->PSSetSamplers(0, 1, m_geometrySamplerState.GetAddressOf());
 
     // Draw the triangle
     m_deviceContext->DrawIndexed(36, 0, 0);
+}
+
+ID3D11Device& Graphics::GetDevice() const
+{
+    return *m_device.Get();
 }
 
 void Graphics::BeginFrame(float r, float g, float b)

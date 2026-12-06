@@ -3,6 +3,7 @@
 #include "Timer.h"
 #include <memory>
 #include "GameStateManager.h"
+#include "Texture.h"
 
 class App
 {
@@ -26,4 +27,6 @@ private:
     Window m_wnd;                                 
     Timer m_timer;
     GameStateManager m_gameStateMgr;
+
+    Texture m_testTexture;
 };

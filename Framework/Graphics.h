@@ -28,8 +28,9 @@ public:
     const ScreenBuffer& GetScreenBuffer() const;
 
     void PresentBuffer();
-    void DrawGeometry(float x, float y, float z);
+    void DrawGeometry(const Texture& texture, float x, float y, float z);
 
+    ID3D11Device& GetDevice() const;
 private:
     // Helper function to compile and initialize shaders and input layout
     bool InitializeShaders();
@@ -43,7 +44,6 @@ private:
     bool InitializeConstantBuffer();
 
     bool InitializeDepthStencil(int width, int height);
-    bool InitializeTexture();
     bool InitializeSamplerState();
 
 private:
@@ -90,7 +90,6 @@ private:
     Microsoft::WRL::ComPtr<ID3D11Buffer>           m_vertexBuffer;
     Microsoft::WRL::ComPtr<ID3D11Buffer>           m_constantBuffer;
     Microsoft::WRL::ComPtr<ID3D11Buffer>           m_indexBuffer;
-    Texture                                        m_geometryTexture;
     Microsoft::WRL::ComPtr<ID3D11SamplerState>     m_geometrySamplerState;
 
     // Texture resources to hold the CPU pixel data
