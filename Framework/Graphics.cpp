@@ -3,7 +3,7 @@
 #include "Color.h"
 
 Graphics::Graphics(HWND hWnd, int width, int height, const std::wstring& shaderDirectory)
-    : m_shaderDirectory(shaderDirectory), m_screenBuffer(std::make_unique<ScreenBuffer>(width, height))
+    : m_shaderDirectory(shaderDirectory), m_frameBuffer(std::make_unique<FrameBuffer>(width, height))
 {
     // =========================================================================
     // 1. Core DX11 Initialization (Device, Context, SwapChain, RTV)
@@ -427,7 +427,7 @@ void Graphics::PresentBuffer()
 {
     m_deviceContext->OMSetRenderTargets(1, m_renderTargetView.GetAddressOf(), nullptr);
 
-    const auto& screenBuffer = GetScreenBuffer();
+    const auto& frameBuffer = GetFrameBuffer();
 
     // 1. Map the dynamic GPU texture memory to upload fresh CPU pixel arrays
     D3D11_MAPPED_SUBRESOURCE mappedResource;
@@ -435,15 +435,15 @@ void Graphics::PresentBuffer()
     if (SUCCEEDED(hr))
     {
         uint8_t* gpuBuffer = reinterpret_cast<uint8_t*>(mappedResource.pData);
-        const Color* cpuPixels = screenBuffer.GetPixels();
+        const Color* cpuPixels = frameBuffer.GetPixels();
 
         // Safe memcpy accounting for texture row pitch/stride layout
-        for (int y = 0; y < screenBuffer.GetHeight(); ++y)
+        for (int y = 0; y < frameBuffer.GetHeight(); ++y)
         {
             memcpy(
                 gpuBuffer + (y * mappedResource.RowPitch),
-                cpuPixels + (y * screenBuffer.GetWidth()),
-                screenBuffer.GetWidth() * sizeof(Color)
+                cpuPixels + (y * frameBuffer.GetWidth()),
+                frameBuffer.GetWidth() * sizeof(Color)
             );
         }
         m_deviceContext->Unmap(m_dynamicTexture.Get(), 0);
@@ -559,12 +559,12 @@ void Graphics::EndFrame()
     m_swapChain->Present(1, 0); // V-Sync enabled
 }
 
-ScreenBuffer& Graphics::GetScreenBuffer()
+FrameBuffer& Graphics::GetFrameBuffer()
 {
-    return *m_screenBuffer;
+    return *m_frameBuffer;
 }
 
-const ScreenBuffer& Graphics::GetScreenBuffer() const
+const FrameBuffer& Graphics::GetFrameBuffer() const
 {
-    return *m_screenBuffer;
+    return *m_frameBuffer;
 }

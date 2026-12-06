@@ -1,5 +1,5 @@
 #pragma once
-#include "ScreenBuffer.h"
+#include "FrameBuffer.h"
 #include "Color.h"
 #include <string>
 #include <utility>
@@ -14,7 +14,7 @@ public:
     ~FreeTypeFont();
 
     // Renders a string onto a provided Surface
-    void RenderStringToBuffer(const std::string& text, int startX, int startY, Color color, ScreenBuffer& buffer);
+    void RenderStringToBuffer(const std::string& text, int startX, int startY, Color color, FrameBuffer& buffer);
 
     // Returns exact { width, height } needed for the string
     std::pair <int, int> CalculateStringSize(const std::string& text);

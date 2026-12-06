@@ -1,7 +1,7 @@
-#include "ScreenBuffer.h"
+#include "FrameBuffer.h"
 #include <algorithm>
 
-ScreenBuffer::ScreenBuffer(int width, int height)
+FrameBuffer::FrameBuffer(int width, int height)
     : m_width(width), m_height(height)
 {
     // Pre-allocate memory for the pixel array and default to solid black (0xFF000000)
@@ -9,13 +9,13 @@ ScreenBuffer::ScreenBuffer(int width, int height)
     m_pixels.resize(totalPixels, Color::Black());
 }
 
-void ScreenBuffer::Clear(Color color)
+void FrameBuffer::Clear(Color color)
 {
     // Efficiently fill the entire contiguous memory block with the target color
     std::fill(m_pixels.begin(), m_pixels.end(), color);
 }
 
-void ScreenBuffer::SetPixel(int x, int y, Color color)
+void FrameBuffer::SetPixel(int x, int y, Color color)
 {
     // Boundary check to prevent out-of-bounds memory writes which causes crashes
     if (x < 0 || x >= m_width || y < 0 || y >= m_height)
@@ -28,22 +28,22 @@ void ScreenBuffer::SetPixel(int x, int y, Color color)
     m_pixels[index] = color; 
 }
 
-const Color* ScreenBuffer::GetPixels() const
+const Color* FrameBuffer::GetPixels() const
 { 
     return m_pixels.data(); 
 }
 
-int ScreenBuffer::GetWidth() const 
+int FrameBuffer::GetWidth() const 
 { 
     return m_width; 
 }
 
-int ScreenBuffer::GetHeight() const 
+int FrameBuffer::GetHeight() const 
 { 
     return m_height; 
 }
 
-void ScreenBuffer::DrawImage(const Image& image, int destX, int destY)
+void FrameBuffer::DrawImage(const Image& image, int destX, int destY)
 {
     for (int y = 0; y < image.GetHeight(); ++y)
     {

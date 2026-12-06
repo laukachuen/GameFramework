@@ -33,9 +33,9 @@ void TitleState::Update(float dt)
 
 void TitleState::Draw()
 {
-    m_context.gfx.GetScreenBuffer().Clear(Color::Black());
-    m_context.gfx.GetScreenBuffer().DrawImage(m_test, 100, 100);
-    m_text->Draw(m_context.gfx.GetScreenBuffer());
+    m_context.gfx.GetFrameBuffer().Clear(Color::Black());
+    m_context.gfx.GetFrameBuffer().DrawImage(m_test, 100, 100);
+    m_text->Draw(m_context.gfx.GetFrameBuffer());
 }
 
 void TitleState::Finalize()

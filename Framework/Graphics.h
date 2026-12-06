@@ -5,7 +5,7 @@
 #include <wrl/client.h>
 #include <memory>
 #include <string>
-#include "ScreenBuffer.h"
+#include "FrameBuffer.h"
 #include "Texture.h"
 
 #pragma comment(lib, "d3d11.lib")
@@ -24,8 +24,8 @@ public:
     void BeginFrame(float r, float g, float b);
     void EndFrame();
 
-    ScreenBuffer& GetScreenBuffer();
-    const ScreenBuffer& GetScreenBuffer() const;
+    FrameBuffer& GetFrameBuffer();
+    const FrameBuffer& GetFrameBuffer() const;
 
     void PresentBuffer();
     void DrawGeometry(const Texture& texture, float x, float y, float z);
@@ -48,7 +48,7 @@ private:
 
 private:
     std::wstring m_shaderDirectory;
-    std::unique_ptr<ScreenBuffer> m_screenBuffer;
+    std::unique_ptr<FrameBuffer> m_frameBuffer;
 
     struct BufferVertex
     {

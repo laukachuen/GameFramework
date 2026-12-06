@@ -6,12 +6,12 @@
 
 // brief Represents a CPU-side software frame buffer for pixel manipulation.
 
-class ScreenBuffer
+class FrameBuffer
 {
 public:
     // Initializes the buffer with given dimensions and allocates memory
-    ScreenBuffer(int width, int height);
-    ~ScreenBuffer() = default;
+    FrameBuffer(int width, int height);
+    ~FrameBuffer() = default;
 
     // Clears the entire buffer with a specific ARGB color (e.g., 0xAARRGGBB)
     void Clear(Color color);

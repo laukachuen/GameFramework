@@ -56,7 +56,7 @@ std::pair<int, int> FreeTypeFont::CalculateStringSize(const std::string& text)
     return { totalWidth, totalHeight };
 }
 
-void FreeTypeFont::RenderStringToBuffer(const std::string& text, int startX, int startY, Color color, ScreenBuffer& buffer)
+void FreeTypeFont::RenderStringToBuffer(const std::string& text, int startX, int startY, Color color, FrameBuffer& buffer)
 {
     int xOffset = startX;
     // Get the font's ascender to align all characters to a consistent baseline

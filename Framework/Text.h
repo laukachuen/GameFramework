@@ -4,7 +4,7 @@
 #include <utility>
 
 class FreeTypeFont;
-class ScreenBuffer;
+class FrameBuffer;
 
 class Text
 {
@@ -15,7 +15,7 @@ public:
 	Text(const Text&) = delete;
 	Text& operator=(const Text&) = delete;
 
-	void Draw(ScreenBuffer& buffer);
+	void Draw(FrameBuffer& buffer);
 
 	void SetText(const std::string& text);
 	void SetPosition(int x, int y);

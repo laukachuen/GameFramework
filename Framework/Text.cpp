@@ -9,7 +9,7 @@ Text::Text(FreeTypeFont& font, const std::string& text, int x, int y, Color colo
 	, m_color(color)
 {}
 
-void Text::Draw(ScreenBuffer& buffer)
+void Text::Draw(FrameBuffer& buffer)
 {
 	m_font.RenderStringToBuffer(m_text, m_x, m_y, m_color, buffer);
 }
