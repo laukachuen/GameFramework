@@ -134,6 +134,7 @@
     <ClCompile Include="ScreenBuffer.cpp" />
     <ClCompile Include="Image.cpp" />
     <ClCompile Include="Text.cpp" />
+    <ClCompile Include="Texture.cpp" />
     <ClCompile Include="Timer.cpp" />
     <ClCompile Include="Window.cpp" />
   </ItemGroup>
@@ -148,6 +149,7 @@
     <ClInclude Include="ScreenBuffer.h" />
     <ClInclude Include="Image.h" />
     <ClInclude Include="Text.h" />
+    <ClInclude Include="Texture.h" />
     <ClInclude Include="Timer.h" />
     <ClInclude Include="Window.h" />
   </ItemGroup>

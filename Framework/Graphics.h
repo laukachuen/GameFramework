@@ -6,6 +6,7 @@
 #include <memory>
 #include <string>
 #include "ScreenBuffer.h"
+#include "Texture.h"
 
 #pragma comment(lib, "d3d11.lib")
 #pragma comment(lib, "d3dcompiler.lib")
@@ -89,8 +90,7 @@ private:
     Microsoft::WRL::ComPtr<ID3D11Buffer>           m_vertexBuffer;
     Microsoft::WRL::ComPtr<ID3D11Buffer>           m_constantBuffer;
     Microsoft::WRL::ComPtr<ID3D11Buffer>           m_indexBuffer;
-    Microsoft::WRL::ComPtr<ID3D11Texture2D>        m_texture;
-    Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> m_geometryTextureSRV;
+    Texture                                        m_geometryTexture;
     Microsoft::WRL::ComPtr<ID3D11SamplerState>     m_geometrySamplerState;
 
     // Texture resources to hold the CPU pixel data

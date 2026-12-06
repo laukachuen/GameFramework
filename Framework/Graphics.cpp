@@ -1,7 +1,6 @@
 #include "Graphics.h"
 #include <iostream>
 #include "Color.h"
-#include <DirectXTex.h>
 
 Graphics::Graphics(HWND hWnd, int width, int height, const std::wstring& shaderDirectory)
     : m_shaderDirectory(shaderDirectory), m_screenBuffer(std::make_unique<ScreenBuffer>(width, height))
@@ -413,65 +412,10 @@ bool Graphics::InitializeDepthStencil(int width, int height)
 
 bool Graphics::InitializeTexture()
 {
-    // Load image from file
-    DirectX::ScratchImage image;
-
-    HRESULT hr = DirectX::LoadFromWICFile(
-        L"Assets/Sprites/Test.bmp",
-        DirectX::WIC_FLAGS_NONE,
-        nullptr,
-        image
+    return m_geometryTexture.Load(
+        *m_device.Get(),
+        L"Assets/Sprites/Test.bmp"
     );
-
-    if (FAILED(hr))
-    {
-        return false;
-    }
-
-    // Get image data
-    const DirectX::Image* textureImage = image.GetImage(0, 0, 0);
-
-    if (!textureImage)
-    {
-        return false;
-    }
-
-    // Describe GPU texture
-    D3D11_TEXTURE2D_DESC texDesc = {};
-    texDesc.Width = static_cast<UINT>(textureImage->width);
-    texDesc.Height = static_cast<UINT>(textureImage->height);
-    texDesc.MipLevels = 1;
-    texDesc.ArraySize = 1;
-    texDesc.Format = textureImage->format;
-    texDesc.SampleDesc.Count = 1;
-    texDesc.Usage = D3D11_USAGE_IMMUTABLE;
-    texDesc.BindFlags = D3D11_BIND_SHADER_RESOURCE;
-
-    // Provide initial pixel data
-    D3D11_SUBRESOURCE_DATA initData = {};
-    initData.pSysMem = textureImage->pixels;
-    initData.SysMemPitch = static_cast<UINT>(textureImage->rowPitch);
-
-    // Create GPU texture
-    hr = m_device->CreateTexture2D(
-        &texDesc,
-        &initData,
-        m_texture.GetAddressOf()
-    );
-
-    if (FAILED(hr))
-    {
-        return false;
-    }
-
-    // Create shader resource view
-    hr = m_device->CreateShaderResourceView(
-        m_texture.Get(),
-        nullptr,
-        m_geometryTextureSRV.GetAddressOf()
-    );
-
-    return SUCCEEDED(hr);
 }
 
 bool Graphics::InitializeSamplerState()
@@ -604,7 +548,7 @@ void Graphics::DrawGeometry(float x, float y, float z)
     m_deviceContext->VSSetConstantBuffers(0, 1, m_constantBuffer.GetAddressOf());
     m_deviceContext->PSSetShader(m_pixelShader.Get(), nullptr, 0);
 
-    m_deviceContext->PSSetShaderResources(0, 1, m_geometryTextureSRV.GetAddressOf());
+    m_geometryTexture.Bind(*m_deviceContext.Get());
     m_deviceContext->PSSetSamplers(0, 1, m_geometrySamplerState.GetAddressOf());
 
     // Draw the triangle
