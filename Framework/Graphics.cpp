@@ -3,7 +3,9 @@
 #include "Color.h"
 
 Graphics::Graphics(HWND hWnd, int width, int height, const std::wstring& shaderDirectory)
-    : m_shaderDirectory(shaderDirectory), m_frameBuffer(std::make_unique<FrameBuffer>(width, height))
+    : m_shaderDirectory(shaderDirectory)
+    , m_frameBuffer(std::make_unique<FrameBuffer>(width, height))
+    , m_softwareRenderer(*m_frameBuffer)
 {
     // =========================================================================
     // 1. Core DX11 Initialization (Device, Context, SwapChain, RTV)
@@ -567,4 +569,9 @@ FrameBuffer& Graphics::GetFrameBuffer()
 const FrameBuffer& Graphics::GetFrameBuffer() const
 {
     return *m_frameBuffer;
+}
+
+SoftwareRenderer& Graphics::GetSoftwareRenderer()
+{
+    return m_softwareRenderer;
 }

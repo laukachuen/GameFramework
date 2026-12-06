@@ -42,16 +42,3 @@ int FrameBuffer::GetHeight() const
 { 
     return m_height; 
 }
-
-void FrameBuffer::DrawImage(const Image& image, int destX, int destY)
-{
-    for (int y = 0; y < image.GetHeight(); ++y)
-    {
-        for (int x = 0; x < image.GetWidth(); ++x)
-        {
-            Color color = image.GetPixel(x, y);
-
-            SetPixel(destX + x, destY + y, color);
-        }
-    }
-}

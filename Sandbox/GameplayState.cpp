@@ -30,7 +30,7 @@ void GameplayState::Update(float dt)
 void GameplayState::Draw()
 {
     m_context.gfx.GetFrameBuffer().Clear(Color::Black());
-    m_context.gfx.GetFrameBuffer().DrawImage(m_test, 300, 300);
+    m_context.gfx.GetSoftwareRenderer().DrawImage(m_test, 300, 300);
 }
 
 void GameplayState::Finalize()

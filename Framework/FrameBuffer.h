@@ -1,7 +1,6 @@
 #pragma once
 #include <vector>
 #include <cstdint>
-#include "Image.h"
 #include "Color.h"
 
 // brief Represents a CPU-side software frame buffer for pixel manipulation.
@@ -23,9 +22,6 @@ public:
     const Color* GetPixels() const;
     int GetWidth() const;
     int GetHeight() const;
-
-    void DrawImage(const Image& image, int destX, int destY);
-
 
 private:
     int m_width;
