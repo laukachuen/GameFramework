@@ -3,11 +3,9 @@
 #include <DirectXMath.h>
 #include <d3dcompiler.h>
 #include <wrl/client.h>
-#include <memory>
 #include <string>
 #include "FrameBuffer.h"
 #include "Texture.h"
-#include "SoftwareRenderer.h"
 
 #pragma comment(lib, "d3d11.lib")
 #pragma comment(lib, "d3dcompiler.lib")
@@ -24,11 +22,6 @@ public:
 
     void BeginFrame(float r, float g, float b);
     void EndFrame();
-
-    FrameBuffer& GetFrameBuffer();
-    const FrameBuffer& GetFrameBuffer() const;
-
-    SoftwareRenderer& GetSoftwareRenderer();
 
     void PresentBuffer(const FrameBuffer& frameBuffer);
     void DrawGeometry(const Texture& texture, float x, float y, float z);
@@ -51,8 +44,6 @@ private:
 
 private:
     std::wstring m_shaderDirectory;
-    std::unique_ptr<FrameBuffer> m_frameBuffer;
-    SoftwareRenderer m_softwareRenderer;
 
     struct BufferVertex
     {

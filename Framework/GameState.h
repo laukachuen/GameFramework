@@ -3,12 +3,17 @@
 class Keyboard;
 class GameStateManager;
 class Graphics;
+class FrameBuffer;
+class SoftwareRenderer;
 
 struct Context
 {
 	Keyboard& kbd;
 	Graphics& gfx;
 	GameStateManager& gameStateMgr;
+
+	FrameBuffer* frameBuffer = nullptr;
+	SoftwareRenderer* softwareRenderer = nullptr;
 };
 
 class GameState

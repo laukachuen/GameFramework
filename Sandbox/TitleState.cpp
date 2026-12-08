@@ -3,7 +3,9 @@
 
 #include "Keyboard.h"
 #include "GameStateManager.h"
-#include "Graphics.h"
+#include "FrameBuffer.h"
+#include "SoftwareRenderer.h"
+#include <Windows.h>
 
 #include <memory>
 
@@ -29,9 +31,9 @@ void TitleState::Update(float dt)
 
 void TitleState::Draw()
 {
-    m_context.gfx.GetFrameBuffer().Clear(Color::Black());
-    m_context.gfx.GetSoftwareRenderer().DrawImage(m_test, 100, 100);
-    m_context.gfx.GetSoftwareRenderer().DrawString(m_font, "Hello World", 200, 200, Color::Blue());
+    m_context.frameBuffer->Clear(Color::Black());
+    m_context.softwareRenderer->DrawImage(m_test, 100, 100);
+    m_context.softwareRenderer->DrawString(m_font, "Hello World", 200, 200, Color::Blue());
 }
 
 void TitleState::Finalize()

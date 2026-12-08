@@ -12,6 +12,9 @@ private:
     Keyboard& m_kbd;
     Graphics& m_gfx;
 
+    FrameBuffer* m_frameBuffer = nullptr;
+    SoftwareRenderer* m_softwareRenderer = nullptr;
+
     void ProcessPendingState()
     {
         if (m_pendingState)
@@ -31,13 +34,13 @@ private:
     }
 
 public:
-    GameStateManager(Keyboard& k, Graphics& g)
-        : m_kbd(k), m_gfx(g)
+    GameStateManager(Keyboard& k, Graphics& g, FrameBuffer* frameBuffer = nullptr, SoftwareRenderer* softwareRenderer = nullptr)
+        : m_kbd(k), m_gfx(g), m_frameBuffer(frameBuffer), m_softwareRenderer(softwareRenderer)
     {}
 
     Context GetContext()
     {
-        return Context{ m_kbd, m_gfx, *this };
+        return Context{ m_kbd, m_gfx, *this, m_frameBuffer, m_softwareRenderer };
     }
 
     void RequestStateChange(std::unique_ptr<GameState> nextState)

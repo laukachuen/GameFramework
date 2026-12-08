@@ -5,8 +5,6 @@
 
 Graphics::Graphics(HWND hWnd, int width, int height, const std::wstring& shaderDirectory)
     : m_shaderDirectory(shaderDirectory)
-    , m_frameBuffer(std::make_unique<FrameBuffer>(width, height))
-    , m_softwareRenderer(*m_frameBuffer)
 {
     // =========================================================================
     // 1. Core DX11 Initialization (Device, Context, SwapChain, RTV)
@@ -567,19 +565,4 @@ void Graphics::BeginFrame(float r, float g, float b)
 void Graphics::EndFrame()
 {
     m_swapChain->Present(1, 0); // V-Sync enabled
-}
-
-FrameBuffer& Graphics::GetFrameBuffer()
-{
-    return *m_frameBuffer;
-}
-
-const FrameBuffer& Graphics::GetFrameBuffer() const
-{
-    return *m_frameBuffer;
-}
-
-SoftwareRenderer& Graphics::GetSoftwareRenderer()
-{
-    return m_softwareRenderer;
 }

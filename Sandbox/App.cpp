@@ -2,8 +2,10 @@
 #include "TitleState.h"
 
 App::App()
-    : m_wnd(800, 600, L"My Custom Game Framework", L"../Framework/Shader/")
-    , m_gameStateMgr(m_wnd.kbd, m_wnd.Gfx())
+    : m_wnd(SCREEN_WIDTH, SCREEN_HEIGHT, L"My Custom Game Framework", L"../Framework/Shader/")
+    , m_frameBuffer(SCREEN_WIDTH, SCREEN_HEIGHT)
+    , m_softwareRenderer(m_frameBuffer)
+    , m_gameStateMgr(m_wnd.kbd, m_wnd.Gfx(), &m_frameBuffer, &m_softwareRenderer)
 {
     m_gameStateMgr.RequestStateChange(std::make_unique<TitleState>(m_gameStateMgr.GetContext()));
     
@@ -49,7 +51,7 @@ void App::Render()
     m_wnd.Gfx().BeginFrame(0.0f, 0.0f, 0.0f);
     m_gameStateMgr.Draw();
 
-    m_wnd.Gfx().PresentBuffer(m_wnd.Gfx().GetFrameBuffer()); 
+    m_wnd.Gfx().PresentBuffer(m_frameBuffer);
 
     // Near cube
     m_wnd.Gfx().DrawGeometry(m_testTexture, -0.15f, 0.0f, 0.0f);
