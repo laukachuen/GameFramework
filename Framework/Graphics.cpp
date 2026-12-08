@@ -1,6 +1,7 @@
 #include "Graphics.h"
 #include <iostream>
 #include "Color.h"
+#include <stdexcept>
 
 Graphics::Graphics(HWND hWnd, int width, int height, const std::wstring& shaderDirectory)
     : m_shaderDirectory(shaderDirectory)
@@ -425,11 +426,18 @@ bool Graphics::InitializeSamplerState()
     return SUCCEEDED(hr);
 }
 
-void Graphics::PresentBuffer()
+void Graphics::PresentBuffer(const FrameBuffer& frameBuffer)
 {
-    m_deviceContext->OMSetRenderTargets(1, m_renderTargetView.GetAddressOf(), nullptr);
+    D3D11_TEXTURE2D_DESC desc{};
+    m_dynamicTexture->GetDesc(&desc);
 
-    const auto& frameBuffer = GetFrameBuffer();
+    if (frameBuffer.GetWidth() != static_cast<int>(desc.Width) ||
+        frameBuffer.GetHeight() != static_cast<int>(desc.Height))
+    {
+        throw std::invalid_argument("FrameBuffer size mismatch.");
+    }
+
+    m_deviceContext->OMSetRenderTargets(1, m_renderTargetView.GetAddressOf(), nullptr);
 
     // 1. Map the dynamic GPU texture memory to upload fresh CPU pixel arrays
     D3D11_MAPPED_SUBRESOURCE mappedResource;

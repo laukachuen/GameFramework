@@ -30,7 +30,7 @@ public:
 
     SoftwareRenderer& GetSoftwareRenderer();
 
-    void PresentBuffer();
+    void PresentBuffer(const FrameBuffer& frameBuffer);
     void DrawGeometry(const Texture& texture, float x, float y, float z);
 
     ID3D11Device& GetDevice() const;

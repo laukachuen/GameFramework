@@ -49,7 +49,7 @@ void App::Render()
     m_wnd.Gfx().BeginFrame(0.0f, 0.0f, 0.0f);
     m_gameStateMgr.Draw();
 
-    m_wnd.Gfx().PresentBuffer(); 
+    m_wnd.Gfx().PresentBuffer(m_wnd.Gfx().GetFrameBuffer()); 
 
     // Near cube
     m_wnd.Gfx().DrawGeometry(m_testTexture, -0.15f, 0.0f, 0.0f);
