@@ -1,14 +1,12 @@
 #pragma once
 #include <d3d11.h>
 #include <DirectXMath.h>
-#include <d3dcompiler.h>
 #include <wrl/client.h>
 #include <string>
-#include "FrameBuffer.h"
-#include "Texture.h"
 
 #pragma comment(lib, "d3d11.lib")
-#pragma comment(lib, "d3dcompiler.lib")
+
+class Texture;
 
 class Graphics
 {
@@ -23,17 +21,12 @@ public:
     void BeginFrame(float r, float g, float b);
     void EndFrame();
 
-    void PresentBuffer(const FrameBuffer& frameBuffer);
     void DrawGeometry(const Texture& texture, float x, float y, float z);
 
     ID3D11Device& GetDevice() const;
+    ID3D11DeviceContext& GetDeviceContext() const;
+
 private:
-    // Helper function to compile and initialize shaders and input layout
-    bool InitializeShaders();
-
-    // Helper function to create the full-screen quad vertex buffer
-    bool InitializeQuad();
-
     // GPU Hardware Rendering
     bool InitializeHardwareShaders();
     bool InitializeGeometry();
@@ -44,12 +37,6 @@ private:
 
 private:
     std::wstring m_shaderDirectory;
-
-    struct BufferVertex
-    {
-        float x, y, z, w; // Position in clip space
-        float u, v;       // Texture coordinates (UV)
-    };
 
     struct Vertex
     {
@@ -72,12 +59,6 @@ private:
     Microsoft::WRL::ComPtr<ID3D11DepthStencilView>  m_depthStencilView;
     Microsoft::WRL::ComPtr<ID3D11DepthStencilState> m_depthStencilState;
 
-    // Software Rendering Pipeline Resources wrapped in ComPtr
-    Microsoft::WRL::ComPtr<ID3D11VertexShader>     m_bufferVertexShader;
-    Microsoft::WRL::ComPtr<ID3D11PixelShader>      m_bufferPixelShader;
-    Microsoft::WRL::ComPtr<ID3D11InputLayout>      m_bufferInputLayout;
-    Microsoft::WRL::ComPtr<ID3D11Buffer>           m_bufferVertexBuffer;
-
     // GPU Hardware Rendering
     Microsoft::WRL::ComPtr<ID3D11VertexShader>     m_vertexShader;
     Microsoft::WRL::ComPtr<ID3D11PixelShader>      m_pixelShader;
@@ -86,9 +67,4 @@ private:
     Microsoft::WRL::ComPtr<ID3D11Buffer>           m_constantBuffer;
     Microsoft::WRL::ComPtr<ID3D11Buffer>           m_indexBuffer;
     Microsoft::WRL::ComPtr<ID3D11SamplerState>     m_geometrySamplerState;
-
-    // Texture resources to hold the CPU pixel data
-    Microsoft::WRL::ComPtr<ID3D11Texture2D>        m_dynamicTexture;
-    Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> m_textureSRV;
-    Microsoft::WRL::ComPtr<ID3D11SamplerState>     m_samplerState;
 };

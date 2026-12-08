@@ -1,7 +1,10 @@
 #include "Graphics.h"
-#include <iostream>
-#include "Color.h"
-#include <stdexcept>
+#include "Texture.h"
+
+#include <d3dcompiler.h>
+#include <cstring>
+
+#pragma comment(lib, "d3dcompiler.lib")
 
 Graphics::Graphics(HWND hWnd, int width, int height, const std::wstring& shaderDirectory)
     : m_shaderDirectory(shaderDirectory)
@@ -69,19 +72,6 @@ Graphics::Graphics(HWND hWnd, int width, int height, const std::wstring& shaderD
     vp.TopLeftY = 0.0f;
     m_deviceContext->RSSetViewports(1, &vp);
 
-    // =========================================================================
-    // 2. Initialize Shaders and Full-Screen Quad Pipeline
-    // =========================================================================
-    if (!InitializeShaders())
-    {
-        MessageBox(hWnd, L"Failed to initialize HLSL shaders.", L"Error", MB_OK);
-    }
-
-    if (!InitializeQuad())
-    {
-        MessageBox(hWnd, L"Failed to initialize fullscreen quad vertex buffer.", L"Error", MB_OK);
-    }
-
     // GPU
     if (!InitializeHardwareShaders())
     {
@@ -104,107 +94,6 @@ Graphics::Graphics(HWND hWnd, int width, int height, const std::wstring& shaderD
 
         return;
     }
-
-    // =========================================================================
-    // 3. Create Dynamic Texture for CPU Screen Buffer
-    // =========================================================================
-    D3D11_TEXTURE2D_DESC texDesc = {};
-    texDesc.Width = width;
-    texDesc.Height = height;
-    texDesc.MipLevels = 1;
-    texDesc.ArraySize = 1;
-    texDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;     // Match uint32_t ARGB format
-    texDesc.SampleDesc.Count = 1;
-    texDesc.SampleDesc.Quality = 0;
-    texDesc.Usage = D3D11_USAGE_DYNAMIC;             // Allows CPU to overwrite memory every frame
-    texDesc.BindFlags = D3D11_BIND_SHADER_RESOURCE;
-    texDesc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE; // Grants write access to CPU
-    texDesc.MiscFlags = 0;
-
-    m_device->CreateTexture2D(&texDesc, nullptr, m_dynamicTexture.GetAddressOf());
-    m_device->CreateShaderResourceView(m_dynamicTexture.Get(), nullptr, m_textureSRV.GetAddressOf());
-
-    // =========================================================================
-    // 4. Create Texture Sampler State (Retro Pixel Filtering)
-    // =========================================================================
-    D3D11_SAMPLER_DESC sampDesc = {};
-    sampDesc.Filter = D3D11_FILTER_MIN_MAG_MIP_POINT; // Point filtering keeps pixels crisp/sharp for retro look
-    sampDesc.AddressU = D3D11_TEXTURE_ADDRESS_CLAMP;
-    sampDesc.AddressV = D3D11_TEXTURE_ADDRESS_CLAMP;
-    sampDesc.AddressW = D3D11_TEXTURE_ADDRESS_CLAMP;
-    sampDesc.ComparisonFunc = D3D11_COMPARISON_NEVER;
-    sampDesc.MinLOD = 0;
-    sampDesc.MaxLOD = D3D11_FLOAT32_MAX;
-
-    m_device->CreateSamplerState(&sampDesc, m_samplerState.GetAddressOf());
-}
-
-bool Graphics::InitializeShaders()
-{
-    const std::wstring shaderPath = m_shaderDirectory + L"BufferShaders.hlsl";
-
-    Microsoft::WRL::ComPtr<ID3DBlob> vsBlob;
-    Microsoft::WRL::ComPtr<ID3DBlob> psBlob;
-    Microsoft::WRL::ComPtr<ID3DBlob> errorBlob;
-
-    // Compile Vertex Shader from file at runtime
-    HRESULT hr = D3DCompileFromFile(
-        shaderPath.c_str(), nullptr, nullptr,
-        "VS_Main", "vs_5_0", 0, 0, vsBlob.GetAddressOf(), errorBlob.GetAddressOf()
-    );
-    if (FAILED(hr))
-    {
-        return false;
-    }
-
-    // Compile Pixel Shader from file at runtime
-    hr = D3DCompileFromFile(
-        shaderPath.c_str(), nullptr, nullptr,
-        "PS_Main", "ps_5_0", 0, 0, psBlob.GetAddressOf(), errorBlob.GetAddressOf()
-    );
-    if (FAILED(hr))
-    {
-        return false;
-    }
-
-    // Create shader objects using ComPtr
-    m_device->CreateVertexShader(vsBlob->GetBufferPointer(), vsBlob->GetBufferSize(), nullptr, m_bufferVertexShader.GetAddressOf());
-    m_device->CreatePixelShader(psBlob->GetBufferPointer(), psBlob->GetBufferSize(), nullptr, m_bufferPixelShader.GetAddressOf());
-
-    // Define input layout required for the fullscreen quad geometry
-    D3D11_INPUT_ELEMENT_DESC layout[] =
-    {
-        { "POSITION", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0 },
-        { "TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT, 0, 16, D3D11_INPUT_PER_VERTEX_DATA, 0 }
-    };
-
-    m_device->CreateInputLayout(layout, 2, vsBlob->GetBufferPointer(), vsBlob->GetBufferSize(), m_bufferInputLayout.GetAddressOf());
-
-    return true;
-}
-
-bool Graphics::InitializeQuad()
-{
-    // Quad coordinates spanning across entire Normalized Device Coordinates (NDC: -1 to 1)
-    BufferVertex vertices[] =
-    {
-        // Position (X, Y, Z, W)           // UV Coordinates (U, V)
-        { -1.0f,  1.0f, 0.0f, 1.0f,        0.0f, 0.0f }, // Top-Left
-        {  1.0f,  1.0f, 0.0f, 1.0f,        1.0f, 0.0f }, // Top-Right
-        { -1.0f, -1.0f, 0.0f, 1.0f,        0.0f, 1.0f }, // Bottom-Left
-        {  1.0f, -1.0f, 0.0f, 1.0f,        1.0f, 1.0f }  // Bottom-Right
-    };
-
-    D3D11_BUFFER_DESC bd = {};
-    bd.Usage = D3D11_USAGE_DEFAULT;
-    bd.ByteWidth = sizeof(vertices);
-    bd.BindFlags = D3D11_BIND_VERTEX_BUFFER;
-
-    D3D11_SUBRESOURCE_DATA initData = {};
-    initData.pSysMem = vertices;
-
-    HRESULT hr = m_device->CreateBuffer(&bd, &initData, m_bufferVertexBuffer.GetAddressOf());
-    return SUCCEEDED(hr);
 }
 
 // GPU Hardware Rendering
@@ -424,57 +313,6 @@ bool Graphics::InitializeSamplerState()
     return SUCCEEDED(hr);
 }
 
-void Graphics::PresentBuffer(const FrameBuffer& frameBuffer)
-{
-    D3D11_TEXTURE2D_DESC desc{};
-    m_dynamicTexture->GetDesc(&desc);
-
-    if (frameBuffer.GetWidth() != static_cast<int>(desc.Width) ||
-        frameBuffer.GetHeight() != static_cast<int>(desc.Height))
-    {
-        throw std::invalid_argument("FrameBuffer size mismatch.");
-    }
-
-    m_deviceContext->OMSetRenderTargets(1, m_renderTargetView.GetAddressOf(), nullptr);
-
-    // 1. Map the dynamic GPU texture memory to upload fresh CPU pixel arrays
-    D3D11_MAPPED_SUBRESOURCE mappedResource;
-    HRESULT hr = m_deviceContext->Map(m_dynamicTexture.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &mappedResource);
-    if (SUCCEEDED(hr))
-    {
-        uint8_t* gpuBuffer = reinterpret_cast<uint8_t*>(mappedResource.pData);
-        const Color* cpuPixels = frameBuffer.GetPixels();
-
-        // Safe memcpy accounting for texture row pitch/stride layout
-        for (int y = 0; y < frameBuffer.GetHeight(); ++y)
-        {
-            memcpy(
-                gpuBuffer + (y * mappedResource.RowPitch),
-                cpuPixels + (y * frameBuffer.GetWidth()),
-                frameBuffer.GetWidth() * sizeof(Color)
-            );
-        }
-        m_deviceContext->Unmap(m_dynamicTexture.Get(), 0);
-    }
-
-    // 2. Set up Input Assembler and pipeline stages to render the quad
-    UINT stride = sizeof(BufferVertex);
-    UINT offset = 0;
-    m_deviceContext->IASetVertexBuffers(0, 1, m_bufferVertexBuffer.GetAddressOf(), &stride, &offset);
-    m_deviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP);
-    m_deviceContext->IASetInputLayout(m_bufferInputLayout.Get());
-
-    m_deviceContext->VSSetShader(m_bufferVertexShader.Get(), nullptr, 0);
-    m_deviceContext->PSSetShader(m_bufferPixelShader.Get(), nullptr, 0);
-
-    // Bind textures and filters to the Pixel Shader stage
-    m_deviceContext->PSSetShaderResources(0, 1, m_textureSRV.GetAddressOf());
-    m_deviceContext->PSSetSamplers(0, 1, m_samplerState.GetAddressOf());
-
-    // 3. Draw the quad over the backbuffer
-    m_deviceContext->Draw(4, 0);
-}
-
 void Graphics::DrawGeometry(const Texture& texture, float x, float y, float z)
 {
     m_deviceContext->OMSetRenderTargets(1, m_renderTargetView.GetAddressOf(), m_depthStencilView.Get());
@@ -523,7 +361,7 @@ void Graphics::DrawGeometry(const Texture& texture, float x, float y, float z)
         return;
     }
 
-    memcpy(mappedResource.pData, &cb, sizeof(cb));
+    std::memcpy(mappedResource.pData, &cb, sizeof(cb));
 
     m_deviceContext->Unmap(m_constantBuffer.Get(), 0);
 
@@ -544,13 +382,18 @@ void Graphics::DrawGeometry(const Texture& texture, float x, float y, float z)
     texture.Bind(*m_deviceContext.Get());
     m_deviceContext->PSSetSamplers(0, 1, m_geometrySamplerState.GetAddressOf());
 
-    // Draw the triangle
+    // Draw indexed geometry
     m_deviceContext->DrawIndexed(36, 0, 0);
 }
 
 ID3D11Device& Graphics::GetDevice() const
 {
     return *m_device.Get();
+}
+
+ID3D11DeviceContext& Graphics::GetDeviceContext() const
+{
+    return *m_deviceContext.Get();
 }
 
 void Graphics::BeginFrame(float r, float g, float b)

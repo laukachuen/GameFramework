@@ -1,6 +1,9 @@
 #include "App.h"
 #include "TitleState.h"
 
+#include <memory>
+#include <stdexcept>
+
 App::App()
     : m_wnd(SCREEN_WIDTH, SCREEN_HEIGHT, L"My Custom Game Framework", L"../Framework/Shader/")
     , m_frameBuffer(SCREEN_WIDTH, SCREEN_HEIGHT)
@@ -9,7 +12,9 @@ App::App()
 {
     m_gameStateMgr.RequestStateChange(std::make_unique<TitleState>(m_gameStateMgr.GetContext()));
     
-    if (!m_testTexture.Load(m_wnd.Gfx().GetDevice(), L"Assets/Sprites/Test.bmp"))
+    if (!m_testTexture.Load(
+        m_wnd.Gfx().GetDevice(), 
+        L"Assets/Sprites/Test.bmp"))
     {
         MessageBox(
             nullptr,
@@ -17,6 +22,15 @@ App::App()
             L"Error",
             MB_OK
         );
+    }
+
+    if (!m_frameBufferPresenter.Initialize(
+        m_wnd.Gfx().GetDevice(), 
+        m_frameBuffer.GetWidth(), 
+        m_frameBuffer.GetHeight(), 
+        L"../Framework/Shader/"))
+    {
+        throw std::runtime_error("Failed to initialize FrameBufferPresenter.");
     }
 }
 
@@ -51,7 +65,7 @@ void App::Render()
     m_wnd.Gfx().BeginFrame(0.0f, 0.0f, 0.0f);
     m_gameStateMgr.Draw();
 
-    m_wnd.Gfx().PresentBuffer(m_frameBuffer);
+    m_frameBufferPresenter.Present(m_wnd.Gfx().GetDeviceContext(), m_frameBuffer);
 
     // Near cube
     m_wnd.Gfx().DrawGeometry(m_testTexture, -0.15f, 0.0f, 0.0f);

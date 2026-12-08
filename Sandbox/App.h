@@ -1,11 +1,11 @@
 #pragma once
 #include "Window.h"
 #include "Timer.h"
-#include <memory>
 #include "GameStateManager.h"
 #include "Texture.h"
 #include "FrameBuffer.h"
 #include "SoftwareRenderer.h"
+#include "FrameBufferPresenter.h"
 
 class App
 {
@@ -34,6 +34,7 @@ private:
 
     FrameBuffer m_frameBuffer;
     SoftwareRenderer m_softwareRenderer;
+    FrameBufferPresenter m_frameBufferPresenter;
 
     GameStateManager m_gameStateMgr;
 
