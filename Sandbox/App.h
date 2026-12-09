@@ -6,6 +6,7 @@
 #include "FrameBuffer.h"
 #include "SoftwareRenderer.h"
 #include "FrameBufferPresenter.h"
+#include "Mesh.h"
 
 class App
 {
@@ -39,4 +40,5 @@ private:
     GameStateManager m_gameStateMgr;
 
     Texture m_testTexture;
+    Mesh m_cubeMesh;
 };

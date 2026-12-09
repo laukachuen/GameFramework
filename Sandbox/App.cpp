@@ -3,6 +3,8 @@
 
 #include <memory>
 #include <stdexcept>
+#include <vector>
+#include <cstdint>
 
 App::App()
     : m_wnd(SCREEN_WIDTH, SCREEN_HEIGHT, L"My Custom Game Framework", L"../Framework/Shader/")
@@ -31,6 +33,63 @@ App::App()
         L"../Framework/Shader/"))
     {
         throw std::runtime_error("Failed to initialize FrameBufferPresenter.");
+    }
+
+    const std::vector<Vertex> vertices =
+    {
+        // Front face
+        { -0.5f,  0.5f, -0.5f, 0.0f, 0.0f },
+        {  0.5f,  0.5f, -0.5f, 1.0f, 0.0f },
+        { -0.5f, -0.5f, -0.5f, 0.0f, 1.0f },
+        {  0.5f, -0.5f, -0.5f, 1.0f, 1.0f },
+
+        // Back face
+        {  0.5f,  0.5f,  0.5f, 0.0f, 0.0f },
+        { -0.5f,  0.5f,  0.5f, 1.0f, 0.0f },
+        {  0.5f, -0.5f,  0.5f, 0.0f, 1.0f },
+        { -0.5f, -0.5f,  0.5f, 1.0f, 1.0f },
+
+        // Left face
+        { -0.5f,  0.5f,  0.5f, 0.0f, 0.0f },
+        { -0.5f,  0.5f, -0.5f, 1.0f, 0.0f },
+        { -0.5f, -0.5f,  0.5f, 0.0f, 1.0f },
+        { -0.5f, -0.5f, -0.5f, 1.0f, 1.0f },
+
+        // Right face
+        {  0.5f,  0.5f, -0.5f, 0.0f, 0.0f },
+        {  0.5f,  0.5f,  0.5f, 1.0f, 0.0f },
+        {  0.5f, -0.5f, -0.5f, 0.0f, 1.0f },
+        {  0.5f, -0.5f,  0.5f, 1.0f, 1.0f },
+
+        // Top face
+        { -0.5f,  0.5f,  0.5f, 0.0f, 0.0f },
+        {  0.5f,  0.5f,  0.5f, 1.0f, 0.0f },
+        { -0.5f,  0.5f, -0.5f, 0.0f, 1.0f },
+        {  0.5f,  0.5f, -0.5f, 1.0f, 1.0f },
+
+        // Bottom face
+        { -0.5f, -0.5f, -0.5f, 0.0f, 0.0f },
+        {  0.5f, -0.5f, -0.5f, 1.0f, 0.0f },
+        { -0.5f, -0.5f,  0.5f, 0.0f, 1.0f },
+        {  0.5f, -0.5f,  0.5f, 1.0f, 1.0f }
+    };
+
+    const std::vector<std::uint16_t> indices =
+    {
+         0,  1,  2,   1,  3,  2,
+         4,  5,  6,   5,  7,  6,
+         8,  9, 10,   9, 11, 10,
+        12, 13, 14,  13, 15, 14,
+        16, 17, 18,  17, 19, 18,
+        20, 21, 22,  21, 23, 22
+    };
+
+    if (!m_cubeMesh.Initialize(
+        m_wnd.Gfx().GetDevice(),
+        vertices,
+        indices))
+    {
+        throw std::runtime_error("Failed to initialize cube mesh.");
     }
 }
 
@@ -68,10 +127,10 @@ void App::Render()
     m_frameBufferPresenter.Present(m_wnd.Gfx().GetDeviceContext(), m_frameBuffer);
 
     // Near cube
-    m_wnd.Gfx().DrawGeometry(m_testTexture, -0.15f, 0.0f, 0.0f);
+    m_wnd.Gfx().DrawGeometry(m_cubeMesh, m_testTexture, -0.15f, 0.0f, 0.0f);
 
     // Far cube
-    m_wnd.Gfx().DrawGeometry(m_testTexture, 0.15f, 0.0f, 1.0f);
+    m_wnd.Gfx().DrawGeometry(m_cubeMesh, m_testTexture, 0.15f, 0.0f, 1.0f);
 
     m_wnd.Gfx().EndFrame();                        
 }

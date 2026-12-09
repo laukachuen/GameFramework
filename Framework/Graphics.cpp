@@ -1,6 +1,6 @@
 #include "Graphics.h"
 #include "Texture.h"
-#include "Vertex.h"
+#include "Mesh.h"
 
 #include <d3dcompiler.h>
 #include <cstring>
@@ -79,11 +79,6 @@ Graphics::Graphics(HWND hWnd, int width, int height, const std::wstring& shaderD
         MessageBox(hWnd, L"Failed to initialize hardware shaders.", L"Error", MB_OK);
     }
 
-    if (!InitializeGeometry())
-    {
-        MessageBox(hWnd, L"Failed to initialize geometry buffers.", L"Error", MB_OK);
-    }
-
     if (!InitializeConstantBuffer())
     {
         MessageBox(hWnd, L"Failed to initialize constant buffer.", L"Error", MB_OK);
@@ -151,96 +146,6 @@ bool Graphics::InitializeHardwareShaders()
 
     hr = m_device->CreateInputLayout(layout, 2, vsBlob->GetBufferPointer(), vsBlob->GetBufferSize(), m_inputLayout.GetAddressOf());
 
-    return SUCCEEDED(hr);
-}
-
-bool Graphics::InitializeGeometry()
-{
-    const Vertex vertices[] =
-    {
-        // Front face (Z = -0.5)
-        { -0.5f,  0.5f, -0.5f,  0.0f, 0.0f }, // 0
-        {  0.5f,  0.5f, -0.5f,  1.0f, 0.0f }, // 1
-        { -0.5f, -0.5f, -0.5f,  0.0f, 1.0f }, // 2
-        {  0.5f, -0.5f, -0.5f,  1.0f, 1.0f }, // 3
-
-        // Back face (Z = +0.5)
-        {  0.5f,  0.5f,  0.5f,  0.0f, 0.0f }, // 4
-        { -0.5f,  0.5f,  0.5f,  1.0f, 0.0f }, // 5
-        {  0.5f, -0.5f,  0.5f,  0.0f, 1.0f }, // 6
-        { -0.5f, -0.5f,  0.5f,  1.0f, 1.0f }, // 7
-
-        // Left face (X = -0.5)
-        { -0.5f,  0.5f,  0.5f,  0.0f, 0.0f }, // 8
-        { -0.5f,  0.5f, -0.5f,  1.0f, 0.0f }, // 9
-        { -0.5f, -0.5f,  0.5f,  0.0f, 1.0f }, // 10
-        { -0.5f, -0.5f, -0.5f,  1.0f, 1.0f }, // 11
-
-        // Right face (X = +0.5)
-        {  0.5f,  0.5f, -0.5f,  0.0f, 0.0f }, // 12
-        {  0.5f,  0.5f,  0.5f,  1.0f, 0.0f }, // 13
-        {  0.5f, -0.5f, -0.5f,  0.0f, 1.0f }, // 14
-        {  0.5f, -0.5f,  0.5f,  1.0f, 1.0f }, // 15
-
-        // Top face (Y = +0.5)
-        { -0.5f,  0.5f,  0.5f,  0.0f, 0.0f }, // 16
-        {  0.5f,  0.5f,  0.5f,  1.0f, 0.0f }, // 17
-        { -0.5f,  0.5f, -0.5f,  0.0f, 1.0f }, // 18
-        {  0.5f,  0.5f, -0.5f,  1.0f, 1.0f }, // 19
-
-        // Bottom face (Y = -0.5)
-        { -0.5f, -0.5f, -0.5f,  0.0f, 0.0f }, // 20
-        {  0.5f, -0.5f, -0.5f,  1.0f, 0.0f }, // 21
-        { -0.5f, -0.5f,  0.5f,  0.0f, 1.0f }, // 22
-        {  0.5f, -0.5f,  0.5f,  1.0f, 1.0f }  // 23
-    };
-
-    const unsigned short indices[] =
-    {
-
-        // Front
-        0,  1,  2,   1,  3,  2,
-
-        // Back
-        4,  5,  6,   5,  7,  6,
-
-        // Left
-        8,  9, 10,   9, 11, 10,
-
-        // Right
-        12, 13, 14,  13, 15, 14,
-
-        // Top
-        16, 17, 18,  17, 19, 18,
-
-        // Bottom
-        20, 21, 22,  21, 23, 22
-    };
-
-    D3D11_BUFFER_DESC bd = {};
-    bd.Usage = D3D11_USAGE_DEFAULT;
-    bd.ByteWidth = sizeof(vertices);
-    bd.BindFlags = D3D11_BIND_VERTEX_BUFFER;
-
-    D3D11_SUBRESOURCE_DATA initData = {};
-    initData.pSysMem = vertices;
-
-    HRESULT hr = m_device->CreateBuffer(&bd, &initData, m_vertexBuffer.GetAddressOf());
-
-    if (FAILED(hr))
-    {
-        return false;
-    }
-
-    D3D11_BUFFER_DESC ibd = {};
-    ibd.Usage = D3D11_USAGE_DEFAULT;
-    ibd.ByteWidth = sizeof(indices);
-    ibd.BindFlags = D3D11_BIND_INDEX_BUFFER;
-
-    D3D11_SUBRESOURCE_DATA indexData = {};
-    indexData.pSysMem = indices;
-
-    hr = m_device->CreateBuffer(&ibd, &indexData, m_indexBuffer.GetAddressOf());
     return SUCCEEDED(hr);
 }
 
@@ -314,7 +219,7 @@ bool Graphics::InitializeSamplerState()
     return SUCCEEDED(hr);
 }
 
-void Graphics::DrawGeometry(const Texture& texture, float x, float y, float z)
+void Graphics::DrawGeometry(const Mesh& mesh, const Texture& texture, float x, float y, float z)
 {
     m_deviceContext->OMSetRenderTargets(1, m_renderTargetView.GetAddressOf(), m_depthStencilView.Get());
     m_deviceContext->OMSetDepthStencilState(m_depthStencilState.Get(), 0);
@@ -367,11 +272,7 @@ void Graphics::DrawGeometry(const Texture& texture, float x, float y, float z)
     m_deviceContext->Unmap(m_constantBuffer.Get(), 0);
 
     // Set up Input Assembler
-    UINT stride = sizeof(Vertex);
-    UINT offset = 0;
-
-    m_deviceContext->IASetVertexBuffers(0, 1, m_vertexBuffer.GetAddressOf(), &stride, &offset);
-    m_deviceContext->IASetIndexBuffer(m_indexBuffer.Get(), DXGI_FORMAT_R16_UINT, 0);
+    mesh.Bind(*m_deviceContext.Get());
     m_deviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
     m_deviceContext->IASetInputLayout(m_inputLayout.Get());
 
@@ -384,7 +285,7 @@ void Graphics::DrawGeometry(const Texture& texture, float x, float y, float z)
     m_deviceContext->PSSetSamplers(0, 1, m_geometrySamplerState.GetAddressOf());
 
     // Draw indexed geometry
-    m_deviceContext->DrawIndexed(36, 0, 0);
+    m_deviceContext->DrawIndexed(mesh.GetIndexCount(), 0, 0);
 }
 
 ID3D11Device& Graphics::GetDevice() const

@@ -7,6 +7,7 @@
 #pragma comment(lib, "d3d11.lib")
 
 class Texture;
+class Mesh;
 
 class Graphics
 {
@@ -21,7 +22,7 @@ public:
     void BeginFrame(float r, float g, float b);
     void EndFrame();
 
-    void DrawGeometry(const Texture& texture, float x, float y, float z);
+    void DrawGeometry(const Mesh& mesh, const Texture& texture, float x, float y, float z);
 
     ID3D11Device& GetDevice() const;
     ID3D11DeviceContext& GetDeviceContext() const;
@@ -29,7 +30,6 @@ public:
 private:
     // GPU Hardware Rendering
     bool InitializeHardwareShaders();
-    bool InitializeGeometry();
     bool InitializeConstantBuffer();
 
     bool InitializeDepthStencil(int width, int height);
@@ -57,8 +57,6 @@ private:
     Microsoft::WRL::ComPtr<ID3D11VertexShader>     m_vertexShader;
     Microsoft::WRL::ComPtr<ID3D11PixelShader>      m_pixelShader;
     Microsoft::WRL::ComPtr<ID3D11InputLayout>      m_inputLayout;
-    Microsoft::WRL::ComPtr<ID3D11Buffer>           m_vertexBuffer;
     Microsoft::WRL::ComPtr<ID3D11Buffer>           m_constantBuffer;
-    Microsoft::WRL::ComPtr<ID3D11Buffer>           m_indexBuffer;
     Microsoft::WRL::ComPtr<ID3D11SamplerState>     m_geometrySamplerState;
 };
