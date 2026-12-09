@@ -38,12 +38,6 @@ private:
 private:
     std::wstring m_shaderDirectory;
 
-    struct Vertex
-    {
-        float x, y, z;
-        float u, v;
-    };
-
     struct ConstantBuffer
     {
         DirectX::XMFLOAT4X4 transform;

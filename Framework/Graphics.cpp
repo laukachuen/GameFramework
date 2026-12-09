@@ -1,5 +1,6 @@
 #include "Graphics.h"
 #include "Texture.h"
+#include "Vertex.h"
 
 #include <d3dcompiler.h>
 #include <cstring>
