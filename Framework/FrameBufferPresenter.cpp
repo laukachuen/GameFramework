@@ -4,9 +4,7 @@
 #include <cstdint>
 #include <cstring>
 #include <stdexcept>
-#include <d3dcompiler.h>
-
-#pragma comment(lib, "d3dcompiler.lib")
+#include <vector>
 
 bool FrameBufferPresenter::Initialize(ID3D11Device& device, int width, int height, const std::wstring& shaderDirectory)
 {
@@ -87,11 +85,9 @@ void FrameBufferPresenter::Present(ID3D11DeviceContext& context, const FrameBuff
 
     context.IASetVertexBuffers(0, 1, m_vertexBuffer.GetAddressOf(), &stride, &offset);
     context.IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP);
-    context.IASetInputLayout(m_inputLayout.Get());
 
     // 4. Bind shaders
-    context.VSSetShader(m_vertexShader.Get(), nullptr, 0);
-    context.PSSetShader(m_pixelShader.Get(), nullptr, 0);
+    m_shader.Bind(context);
 
     // 5. Bind texture and sampler
     context.PSSetShaderResources(0, 1, m_textureSRV.GetAddressOf());
@@ -161,88 +157,13 @@ bool FrameBufferPresenter::InitializeShaders(ID3D11Device& device, const std::ws
 {
     const std::wstring shaderPath = shaderDirectory + L"BufferShaders.hlsl";
 
-    Microsoft::WRL::ComPtr<ID3DBlob> vsBlob;
-    Microsoft::WRL::ComPtr<ID3DBlob> psBlob;
-    Microsoft::WRL::ComPtr<ID3DBlob> errorBlob;
-
-    // Compile Vertex Shader
-    HRESULT hr = D3DCompileFromFile(
-        shaderPath.c_str(),
-        nullptr,
-        nullptr,
-        "VS_Main",
-        "vs_5_0",
-        0,
-        0,
-        vsBlob.GetAddressOf(),
-        errorBlob.GetAddressOf()
-    );
-
-    if (FAILED(hr))
-    {
-        return false;
-    }
-
-    // Compile Pixel Shader
-    hr = D3DCompileFromFile(
-        shaderPath.c_str(),
-        nullptr,
-        nullptr,
-        "PS_Main",
-        "ps_5_0",
-        0,
-        0,
-        psBlob.GetAddressOf(),
-        errorBlob.ReleaseAndGetAddressOf()
-    );
-
-    if (FAILED(hr))
-    {
-        return false;
-    }
-
-    // Create Vertex Shader
-    hr = device.CreateVertexShader(
-        vsBlob->GetBufferPointer(),
-        vsBlob->GetBufferSize(),
-        nullptr,
-        m_vertexShader.GetAddressOf()
-    );
-
-    if (FAILED(hr))
-    {
-        return false;
-    }
-
-    // Create Pixel Shader
-    hr = device.CreatePixelShader(
-        psBlob->GetBufferPointer(),
-        psBlob->GetBufferSize(),
-        nullptr,
-        m_pixelShader.GetAddressOf()
-    );
-
-    if (FAILED(hr))
-    {
-        return false;
-    }
-
-    // Create Input Layout
-    D3D11_INPUT_ELEMENT_DESC layout[] =
+    const std::vector<D3D11_INPUT_ELEMENT_DESC> layout =
     {
         { "POSITION", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 0, 0,  D3D11_INPUT_PER_VERTEX_DATA, 0 },
         { "TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT,       0, 16, D3D11_INPUT_PER_VERTEX_DATA, 0 }
     };
 
-    hr = device.CreateInputLayout(
-        layout,
-        2,
-        vsBlob->GetBufferPointer(),
-        vsBlob->GetBufferSize(),
-        m_inputLayout.GetAddressOf()
-    );
-
-    return SUCCEEDED(hr);
+    return m_shader.Initialize(device, shaderPath, layout);
 }
 
 bool FrameBufferPresenter::InitializeQuad(ID3D11Device& device)

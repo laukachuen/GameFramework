@@ -7,6 +7,7 @@
 #include "SoftwareRenderer.h"
 #include "FrameBufferPresenter.h"
 #include "Mesh.h"
+#include "Shader.h"
 
 class App
 {
@@ -41,4 +42,5 @@ private:
 
     Texture m_testTexture;
     Mesh m_cubeMesh;
+    Shader m_testShader;
 };

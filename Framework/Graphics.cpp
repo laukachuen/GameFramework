@@ -1,14 +1,12 @@
 #include "Graphics.h"
 #include "Texture.h"
 #include "Mesh.h"
+#include "Shader.h"
 
-#include <d3dcompiler.h>
 #include <cstring>
 
-#pragma comment(lib, "d3dcompiler.lib")
 
-Graphics::Graphics(HWND hWnd, int width, int height, const std::wstring& shaderDirectory)
-    : m_shaderDirectory(shaderDirectory)
+Graphics::Graphics(HWND hWnd, int width, int height)
 {
     // =========================================================================
     // 1. Core DX11 Initialization (Device, Context, SwapChain, RTV)
@@ -74,11 +72,6 @@ Graphics::Graphics(HWND hWnd, int width, int height, const std::wstring& shaderD
     m_deviceContext->RSSetViewports(1, &vp);
 
     // GPU
-    if (!InitializeHardwareShaders())
-    {
-        MessageBox(hWnd, L"Failed to initialize hardware shaders.", L"Error", MB_OK);
-    }
-
     if (!InitializeConstantBuffer())
     {
         MessageBox(hWnd, L"Failed to initialize constant buffer.", L"Error", MB_OK);
@@ -93,62 +86,6 @@ Graphics::Graphics(HWND hWnd, int width, int height, const std::wstring& shaderD
 }
 
 // GPU Hardware Rendering
-bool Graphics::InitializeHardwareShaders()
-{
-    const std::wstring shaderPath = m_shaderDirectory + L"TriangleShaders.hlsl";
-
-    Microsoft::WRL::ComPtr<ID3DBlob> vsBlob;
-    Microsoft::WRL::ComPtr<ID3DBlob> psBlob;
-    Microsoft::WRL::ComPtr<ID3DBlob> errorBlob;
-
-    // Compile Vertex Shader
-    HRESULT hr = D3DCompileFromFile(
-        shaderPath.c_str(), nullptr, nullptr,
-        "VS_Main", "vs_5_0", 0, 0, vsBlob.GetAddressOf(), errorBlob.GetAddressOf()
-    );
-    if (FAILED(hr))
-    {
-        return false;
-    }
-
-    // Compile Pixel Shader
-    hr = D3DCompileFromFile(
-        shaderPath.c_str(), nullptr, nullptr,
-        "PS_Main", "ps_5_0", 0, 0, psBlob.GetAddressOf(), errorBlob.ReleaseAndGetAddressOf()
-    );
-    if (FAILED(hr))
-    {
-        return false;
-    }
-
-    // Create Vertex Shader
-    hr = m_device->CreateVertexShader(vsBlob->GetBufferPointer(), vsBlob->GetBufferSize(), nullptr, m_vertexShader.GetAddressOf());
-
-    if (FAILED(hr))
-    {
-        return false;
-    }
-
-    // Create Pixel Shader
-    hr = m_device->CreatePixelShader(psBlob->GetBufferPointer(), psBlob->GetBufferSize(), nullptr, m_pixelShader.GetAddressOf());
-
-    if (FAILED(hr))
-    {
-        return false;
-    }
-
-    // Define input layout for hardware rendering
-    D3D11_INPUT_ELEMENT_DESC layout[] =
-    {
-        { "POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0,  D3D11_INPUT_PER_VERTEX_DATA, 0 },
-        { "TEXCOORD",    0, DXGI_FORMAT_R32G32_FLOAT, 0, 12, D3D11_INPUT_PER_VERTEX_DATA, 0 }
-    };
-
-    hr = m_device->CreateInputLayout(layout, 2, vsBlob->GetBufferPointer(), vsBlob->GetBufferSize(), m_inputLayout.GetAddressOf());
-
-    return SUCCEEDED(hr);
-}
-
 bool Graphics::InitializeConstantBuffer()
 {
     D3D11_BUFFER_DESC bd = {};
@@ -219,7 +156,7 @@ bool Graphics::InitializeSamplerState()
     return SUCCEEDED(hr);
 }
 
-void Graphics::DrawGeometry(const Mesh& mesh, const Texture& texture, float x, float y, float z)
+void Graphics::DrawGeometry(const Mesh& mesh, const Texture& texture, const Shader& shader, float x, float y, float z)
 {
     m_deviceContext->OMSetRenderTargets(1, m_renderTargetView.GetAddressOf(), m_depthStencilView.Get());
     m_deviceContext->OMSetDepthStencilState(m_depthStencilState.Get(), 0);
@@ -274,12 +211,9 @@ void Graphics::DrawGeometry(const Mesh& mesh, const Texture& texture, float x, f
     // Set up Input Assembler
     mesh.Bind(*m_deviceContext.Get());
     m_deviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-    m_deviceContext->IASetInputLayout(m_inputLayout.Get());
-
-    // Bind shaders
-    m_deviceContext->VSSetShader(m_vertexShader.Get(), nullptr, 0);
+    shader.Bind(*m_deviceContext.Get());    
+    
     m_deviceContext->VSSetConstantBuffers(0, 1, m_constantBuffer.GetAddressOf());
-    m_deviceContext->PSSetShader(m_pixelShader.Get(), nullptr, 0);
 
     texture.Bind(*m_deviceContext.Get());
     m_deviceContext->PSSetSamplers(0, 1, m_geometrySamplerState.GetAddressOf());
