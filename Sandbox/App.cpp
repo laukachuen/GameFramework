@@ -18,12 +18,7 @@ App::App()
         m_wnd.Gfx().GetDevice(), 
         L"Assets/Sprites/Test.bmp"))
     {
-        MessageBox(
-            nullptr,
-            L"Failed to load test texture.",
-            L"Error",
-            MB_OK
-        );
+        throw std::runtime_error("Failed to load test texture.");
     }
 
     if (!m_frameBufferPresenter.Initialize(

@@ -4,28 +4,24 @@
 #include "Shader.h"
 
 #include <cstring>
-
+#include <stdexcept>
 
 Graphics::Graphics(HWND hWnd, int width, int height)
 {
-    // =========================================================================
-    // 1. Core DX11 Initialization (Device, Context, SwapChain, RTV)
-    // =========================================================================
-
+    // 1. Device, Context and SwapChain
     DXGI_SWAP_CHAIN_DESC scd = {};
-    scd.BufferCount = 1;                                    // Double buffering
+    scd.BufferCount = 1;
     scd.BufferDesc.Width = width;
     scd.BufferDesc.Height = height;
-    scd.BufferDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;     // Standard 32-bit color
+    scd.BufferDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
     scd.BufferDesc.RefreshRate.Numerator = 60;
     scd.BufferDesc.RefreshRate.Denominator = 1;
     scd.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;
     scd.OutputWindow = hWnd;
-    scd.SampleDesc.Count = 1;                               // No multi-sampling
+    scd.SampleDesc.Count = 1;
     scd.SampleDesc.Quality = 0;
     scd.Windowed = TRUE;
 
-    // Create Device, Device Context, and Swap Chain using ComPtr addresses
     HRESULT hr = D3D11CreateDeviceAndSwapChain(
         nullptr,
         D3D_DRIVER_TYPE_HARDWARE,
@@ -43,25 +39,42 @@ Graphics::Graphics(HWND hWnd, int width, int height)
 
     if (FAILED(hr))
     {
-        MessageBox(hWnd, L"Failed to create DX11 Device and SwapChain.", L"Error", MB_OK);
-        return;
+        throw std::runtime_error("Failed to create DX11 Device and SwapChain.");
     }
 
-    // Get the back buffer from the swap chain
+    // 2. Get BackBuffer
     Microsoft::WRL::ComPtr<ID3D11Texture2D> backBuffer;
-    m_swapChain->GetBuffer(0, __uuidof(ID3D11Texture2D), reinterpret_cast<void**>(backBuffer.GetAddressOf()));
 
-    // Create Render Target View
-    m_device->CreateRenderTargetView(backBuffer.Get(), nullptr, m_renderTargetView.GetAddressOf());
+    hr = m_swapChain->GetBuffer(
+        0,
+        __uuidof(ID3D11Texture2D),
+        reinterpret_cast<void**>(backBuffer.GetAddressOf())
+    );
 
-    // Depth Stencil
+    if (FAILED(hr))
+    {
+        throw std::runtime_error("Failed to get swap chain back buffer.");
+    }
+
+    // 3. Create Render Target View
+    hr = m_device->CreateRenderTargetView(
+        backBuffer.Get(),
+        nullptr,
+        m_renderTargetView.GetAddressOf()
+    );
+
+    if (FAILED(hr))
+    {
+        throw std::runtime_error("Failed to create render target view.");
+    }
+
+    // 4. Depth Stencil
     if (!InitializeDepthStencil(width, height))
     {
-        MessageBox(hWnd, L"Failed to initialize depth stencil.", L"Error", MB_OK);
-        return;
+        throw std::runtime_error("Failed to initialize depth stencil.");
     }
 
-    // Set up the Viewport
+    // 5. Viewport
     D3D11_VIEWPORT vp = {};
     vp.Width = static_cast<float>(width);
     vp.Height = static_cast<float>(height);
@@ -69,19 +82,18 @@ Graphics::Graphics(HWND hWnd, int width, int height)
     vp.MaxDepth = 1.0f;
     vp.TopLeftX = 0.0f;
     vp.TopLeftY = 0.0f;
+
     m_deviceContext->RSSetViewports(1, &vp);
 
-    // GPU
+    // 6. Hardware Rendering Resources
     if (!InitializeConstantBuffer())
     {
-        MessageBox(hWnd, L"Failed to initialize constant buffer.", L"Error", MB_OK);
+        throw std::runtime_error("Failed to initialize constant buffer.");
     }
 
     if (!InitializeSamplerState())
     {
-        MessageBox(hWnd, L"Failed to initialize sampler state.", L"Error", MB_OK);
-
-        return;
+        throw std::runtime_error("Failed to initialize sampler state.");
     }
 }
 

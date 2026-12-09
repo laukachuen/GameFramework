@@ -1,10 +1,22 @@
 #include "App.h"
+#include <exception>
 
 int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine, int nCmdShow)
 {
-    // Instantiate our core App class object
-    App app;
+    try
+    {
+        App app;
+        return app.Run();
+    }
+    catch (const std::exception& e)
+    {
+        MessageBoxA(
+            nullptr,
+            e.what(),
+            "Error",
+            MB_OK | MB_ICONERROR
+        );
 
-    // Execute the main loop and return its final exit code back to Windows OS
-    return app.Run();
+        return -1;
+    }
 }

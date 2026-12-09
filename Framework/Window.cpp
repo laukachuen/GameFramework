@@ -47,7 +47,19 @@ Window::Window(int width, int height, const std::wstring& title)
     ShowWindow(m_hWnd, SW_SHOWDEFAULT);
 
     // Initialize Graphics using std::make_unique
-    m_pGfx = std::make_unique<Graphics>(m_hWnd, m_width, m_height);
+    try
+    {
+        m_pGfx = std::make_unique<Graphics>(m_hWnd, m_width, m_height);
+    }
+    catch (...)
+    {
+        m_pGfx.reset();
+
+        DestroyWindow(m_hWnd);
+        UnregisterClassW(m_windowClassName.c_str(), m_hInstance);
+
+        throw;
+    }
 }
 
 Window::~Window()
