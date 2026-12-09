@@ -27,10 +27,18 @@ public:
     ID3D11DeviceContext& GetDeviceContext() const;
 
 private:
+    // Core DirectX 11 Initialization
+    bool InitializeDeviceAndSwapChain(HWND hWnd, int width, int height);
+
+    bool InitializeRenderTarget();
+
+    bool InitializeDepthStencil(int width, int height);
+
+    void InitializeViewport(int width, int height);
+
     // GPU Hardware Rendering
     bool InitializeConstantBuffer(); 
 
-    bool InitializeDepthStencil(int width, int height);
     bool InitializeSamplerState();
 
 private:

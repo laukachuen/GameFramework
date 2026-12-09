@@ -8,84 +8,25 @@
 
 Graphics::Graphics(HWND hWnd, int width, int height)
 {
-    // 1. Device, Context and SwapChain
-    DXGI_SWAP_CHAIN_DESC scd = {};
-    scd.BufferCount = 1;
-    scd.BufferDesc.Width = width;
-    scd.BufferDesc.Height = height;
-    scd.BufferDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
-    scd.BufferDesc.RefreshRate.Numerator = 60;
-    scd.BufferDesc.RefreshRate.Denominator = 1;
-    scd.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;
-    scd.OutputWindow = hWnd;
-    scd.SampleDesc.Count = 1;
-    scd.SampleDesc.Quality = 0;
-    scd.Windowed = TRUE;
-
-    HRESULT hr = D3D11CreateDeviceAndSwapChain(
-        nullptr,
-        D3D_DRIVER_TYPE_HARDWARE,
-        nullptr,
-        0,
-        nullptr,
-        0,
-        D3D11_SDK_VERSION,
-        &scd,
-        m_swapChain.GetAddressOf(),
-        m_device.GetAddressOf(),
-        nullptr,
-        m_deviceContext.GetAddressOf()
-    );
-
-    if (FAILED(hr))
+    // Core DirectX 11 Initialization
+    if (!InitializeDeviceAndSwapChain(hWnd, width, height))
     {
         throw std::runtime_error("Failed to create DX11 Device and SwapChain.");
     }
 
-    // 2. Get BackBuffer
-    Microsoft::WRL::ComPtr<ID3D11Texture2D> backBuffer;
-
-    hr = m_swapChain->GetBuffer(
-        0,
-        __uuidof(ID3D11Texture2D),
-        reinterpret_cast<void**>(backBuffer.GetAddressOf())
-    );
-
-    if (FAILED(hr))
+    if (!InitializeRenderTarget())
     {
-        throw std::runtime_error("Failed to get swap chain back buffer.");
+        throw std::runtime_error("Failed to initialize render target.");
     }
 
-    // 3. Create Render Target View
-    hr = m_device->CreateRenderTargetView(
-        backBuffer.Get(),
-        nullptr,
-        m_renderTargetView.GetAddressOf()
-    );
-
-    if (FAILED(hr))
-    {
-        throw std::runtime_error("Failed to create render target view.");
-    }
-
-    // 4. Depth Stencil
     if (!InitializeDepthStencil(width, height))
     {
         throw std::runtime_error("Failed to initialize depth stencil.");
     }
 
-    // 5. Viewport
-    D3D11_VIEWPORT vp = {};
-    vp.Width = static_cast<float>(width);
-    vp.Height = static_cast<float>(height);
-    vp.MinDepth = 0.0f;
-    vp.MaxDepth = 1.0f;
-    vp.TopLeftX = 0.0f;
-    vp.TopLeftY = 0.0f;
+    InitializeViewport(width, height);
 
-    m_deviceContext->RSSetViewports(1, &vp);
-
-    // 6. Hardware Rendering Resources
+    // Hardware Rendering Resources
     if (!InitializeConstantBuffer())
     {
         throw std::runtime_error("Failed to initialize constant buffer.");
@@ -107,44 +48,6 @@ bool Graphics::InitializeConstantBuffer()
     bd.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
 
     HRESULT hr = m_device->CreateBuffer(&bd, nullptr, m_constantBuffer.GetAddressOf());
-    return SUCCEEDED(hr);
-}
-
-bool Graphics::InitializeDepthStencil(int width, int height)
-{
-    D3D11_TEXTURE2D_DESC depthDesc = {};
-    depthDesc.Width = width;
-    depthDesc.Height = height;
-    depthDesc.MipLevels = 1;
-    depthDesc.ArraySize = 1;
-    depthDesc.Format = DXGI_FORMAT_D24_UNORM_S8_UINT;
-    depthDesc.SampleDesc.Count = 1;
-    depthDesc.SampleDesc.Quality = 0;
-    depthDesc.Usage = D3D11_USAGE_DEFAULT;
-    depthDesc.BindFlags = D3D11_BIND_DEPTH_STENCIL;
-
-    HRESULT hr = m_device->CreateTexture2D(&depthDesc, nullptr, m_depthStencilBuffer.GetAddressOf());
-
-    if (FAILED(hr))
-    {
-        return false;
-    }
-
-    hr = m_device->CreateDepthStencilView(m_depthStencilBuffer.Get(), nullptr, m_depthStencilView.GetAddressOf());
-
-    if (FAILED(hr))
-    {
-        return false;
-    }
-
-    D3D11_DEPTH_STENCIL_DESC dsDesc = {};
-    dsDesc.DepthEnable = TRUE;
-    dsDesc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ALL;
-    dsDesc.DepthFunc = D3D11_COMPARISON_LESS;
-    dsDesc.StencilEnable = FALSE;
-
-    hr = m_device->CreateDepthStencilState(&dsDesc, m_depthStencilState.GetAddressOf());
-
     return SUCCEEDED(hr);
 }
 
@@ -242,6 +145,115 @@ ID3D11Device& Graphics::GetDevice() const
 ID3D11DeviceContext& Graphics::GetDeviceContext() const
 {
     return *m_deviceContext.Get();
+}
+
+bool Graphics::InitializeDeviceAndSwapChain(HWND hWnd, int width, int height)
+{
+    DXGI_SWAP_CHAIN_DESC scd = {};
+    scd.BufferCount = 1;
+    scd.BufferDesc.Width = width;
+    scd.BufferDesc.Height = height;
+    scd.BufferDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
+    scd.BufferDesc.RefreshRate.Numerator = 60;
+    scd.BufferDesc.RefreshRate.Denominator = 1;
+    scd.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;
+    scd.OutputWindow = hWnd;
+    scd.SampleDesc.Count = 1;
+    scd.SampleDesc.Quality = 0;
+    scd.Windowed = TRUE;
+
+    HRESULT hr = D3D11CreateDeviceAndSwapChain(
+        nullptr,
+        D3D_DRIVER_TYPE_HARDWARE,
+        nullptr,
+        0,
+        nullptr,
+        0,
+        D3D11_SDK_VERSION,
+        &scd,
+        m_swapChain.GetAddressOf(),
+        m_device.GetAddressOf(),
+        nullptr,
+        m_deviceContext.GetAddressOf()
+    );
+
+    return SUCCEEDED(hr);
+}
+
+bool Graphics::InitializeRenderTarget()
+{
+    Microsoft::WRL::ComPtr<ID3D11Texture2D> backBuffer;
+
+    HRESULT hr = m_swapChain->GetBuffer(
+        0,
+        __uuidof(ID3D11Texture2D),
+        reinterpret_cast<void**>(backBuffer.GetAddressOf())
+    );
+
+    if (FAILED(hr))
+    {
+        return false;
+    }
+
+    hr = m_device->CreateRenderTargetView(
+        backBuffer.Get(),
+        nullptr,
+        m_renderTargetView.GetAddressOf()
+    );
+
+    return SUCCEEDED(hr);
+}
+
+bool Graphics::InitializeDepthStencil(int width, int height)
+{
+    D3D11_TEXTURE2D_DESC depthDesc = {};
+    depthDesc.Width = width;
+    depthDesc.Height = height;
+    depthDesc.MipLevels = 1;
+    depthDesc.ArraySize = 1;
+    depthDesc.Format = DXGI_FORMAT_D24_UNORM_S8_UINT;
+    depthDesc.SampleDesc.Count = 1;
+    depthDesc.SampleDesc.Quality = 0;
+    depthDesc.Usage = D3D11_USAGE_DEFAULT;
+    depthDesc.BindFlags = D3D11_BIND_DEPTH_STENCIL;
+
+    HRESULT hr = m_device->CreateTexture2D(&depthDesc, nullptr, m_depthStencilBuffer.GetAddressOf());
+
+    if (FAILED(hr))
+    {
+        return false;
+    }
+
+    hr = m_device->CreateDepthStencilView(m_depthStencilBuffer.Get(), nullptr, m_depthStencilView.GetAddressOf());
+
+    if (FAILED(hr))
+    {
+        return false;
+    }
+
+    D3D11_DEPTH_STENCIL_DESC dsDesc = {};
+    dsDesc.DepthEnable = TRUE;
+    dsDesc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ALL;
+    dsDesc.DepthFunc = D3D11_COMPARISON_LESS;
+    dsDesc.StencilEnable = FALSE;
+
+    hr = m_device->CreateDepthStencilState(&dsDesc, m_depthStencilState.GetAddressOf());
+
+    return SUCCEEDED(hr);
+}
+
+void Graphics::InitializeViewport(int width, int height)
+{
+    D3D11_VIEWPORT vp = {};
+
+    vp.Width = static_cast<float>(width);
+    vp.Height = static_cast<float>(height);
+    vp.MinDepth = 0.0f;
+    vp.MaxDepth = 1.0f;
+    vp.TopLeftX = 0.0f;
+    vp.TopLeftY = 0.0f;
+
+    m_deviceContext->RSSetViewports(1, &vp);
 }
 
 void Graphics::BeginFrame(float r, float g, float b)
