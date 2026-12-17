@@ -26,6 +26,8 @@ public:
     ID3D11Device& GetDevice() const;
     ID3D11DeviceContext& GetDeviceContext() const;
 
+    void BindBackBuffer(bool enableDepth);
+
 private:
     // Core DirectX 11 Initialization
     bool InitializeDeviceAndSwapChain(HWND hWnd, int width, int height);

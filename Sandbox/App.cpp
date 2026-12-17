@@ -133,11 +133,16 @@ void App::Render()
     m_wnd.Gfx().BeginFrame(0.0f, 0.0f, 0.0f);
     m_gameStateMgr.Draw();
 
+    // Software rendering 
+    m_wnd.Gfx().BindBackBuffer(false);
+
     m_frameBufferPresenter.Present(m_wnd.Gfx().GetDeviceContext(), m_frameBuffer);
+
+    // Hardware rendering
+    m_wnd.Gfx().BindBackBuffer(true);
 
     // Near cube
     m_wnd.Gfx().DrawGeometry(m_cubeMesh, m_testTexture, m_testShader, -0.15f, 0.0f, 0.0f);
-
     // Far cube
     m_wnd.Gfx().DrawGeometry(m_cubeMesh, m_testTexture, m_testShader, 0.15f, 0.0f, 1.0f);
 

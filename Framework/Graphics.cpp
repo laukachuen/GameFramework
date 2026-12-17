@@ -73,9 +73,6 @@ bool Graphics::InitializeSamplerState()
 
 void Graphics::DrawGeometry(const Mesh& mesh, const Texture& texture, const Shader& shader, float x, float y, float z)
 {
-    m_deviceContext->OMSetRenderTargets(1, m_renderTargetView.GetAddressOf(), m_depthStencilView.Get());
-    m_deviceContext->OMSetDepthStencilState(m_depthStencilState.Get(), 0);
-
     ConstantBuffer cb = {};
     DirectX::XMMATRIX world =
         DirectX::XMMatrixScaling(0.5f, 0.5f, 0.5f) *
@@ -145,6 +142,23 @@ ID3D11Device& Graphics::GetDevice() const
 ID3D11DeviceContext& Graphics::GetDeviceContext() const
 {
     return *m_deviceContext.Get();
+}
+
+void Graphics::BindBackBuffer(bool enableDepth)
+{
+    m_deviceContext->OMSetRenderTargets(
+        1,
+        m_renderTargetView.GetAddressOf(),
+        enableDepth ? m_depthStencilView.Get() : nullptr
+    );
+
+    if (enableDepth)
+    {
+        m_deviceContext->OMSetDepthStencilState(
+            m_depthStencilState.Get(),
+            0
+        );
+    }
 }
 
 bool Graphics::InitializeDeviceAndSwapChain(HWND hWnd, int width, int height)
@@ -262,7 +276,6 @@ void Graphics::BeginFrame(float r, float g, float b)
     m_deviceContext->ClearRenderTargetView(m_renderTargetView.Get(), color);
     // Clear depth stencil buffer
     m_deviceContext->ClearDepthStencilView(m_depthStencilView.Get(), D3D11_CLEAR_DEPTH | D3D11_CLEAR_STENCIL, 1.0f, 0);
-    m_deviceContext->OMSetRenderTargets(1, m_renderTargetView.GetAddressOf(), nullptr);
 }
 
 void Graphics::EndFrame()
