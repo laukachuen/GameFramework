@@ -1,12 +1,31 @@
 #include "App.h"
 #include <exception>
+#include <objbase.h>
 
-int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine, int nCmdShow)
+#pragma comment(lib, "ole32.lib")
+
+int WINAPI wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, _In_ PWSTR pCmdLine, _In_ int nCmdShow)
 {
+    HRESULT hr = CoInitializeEx(nullptr, COINIT_MULTITHREADED);
+
+    if (FAILED(hr))
+    {
+        MessageBoxA(
+            nullptr,
+            "Failed to initialize COM.",
+            "Error",
+            MB_OK | MB_ICONERROR
+        );
+
+        return -1;
+    }
+
+    int exitCode = 0;
+
     try
     {
         App app;
-        return app.Run();
+        exitCode = app.Run();
     }
     catch (const std::exception& e)
     {
@@ -17,6 +36,10 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
             MB_OK | MB_ICONERROR
         );
 
-        return -1;
+        exitCode = -1;
     }
+
+    CoUninitialize();
+
+    return exitCode;
 }
