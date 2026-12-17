@@ -126,6 +126,55 @@ int App::Run()
 void App::Update(float dt)
 {
     m_gameStateMgr.Update(dt);
+
+    constexpr float moveSpeed = 1.0f;
+    constexpr float rotateSpeed = DirectX::XMConvertToRadians(20.0f);
+
+    const float moveStep = moveSpeed * dt;
+    const float rotateStep = rotateSpeed * dt;
+
+    // Translation
+    if (m_wnd.kbd.IsKeyHeld('I'))
+    {
+        m_camera.Move(0.0f, 0.0f, moveStep);
+    }
+
+    if (m_wnd.kbd.IsKeyHeld('K'))
+    {
+        m_camera.Move(0.0f, 0.0f, -moveStep);
+    }
+
+    if (m_wnd.kbd.IsKeyHeld('J'))
+    {
+        m_camera.Move(-moveStep, 0.0f, 0.0f);
+    }
+
+    if (m_wnd.kbd.IsKeyHeld('L'))
+    {
+        m_camera.Move(moveStep, 0.0f, 0.0f);
+    }
+
+    // Rotation
+    if (m_wnd.kbd.IsKeyHeld(VK_LEFT))
+    {
+        m_camera.Rotate(0.0f, -rotateStep);
+    }
+
+    if (m_wnd.kbd.IsKeyHeld(VK_RIGHT))
+    {
+        m_camera.Rotate(0.0f, rotateStep);
+    }
+
+    if (m_wnd.kbd.IsKeyHeld(VK_UP))
+    {
+        m_camera.Rotate(-rotateStep, 0.0f);
+    }
+
+    if (m_wnd.kbd.IsKeyHeld(VK_DOWN))
+    {
+        m_camera.Rotate(rotateStep, 0.0f);
+    }
+
     m_wnd.kbd.Update();
 }
 

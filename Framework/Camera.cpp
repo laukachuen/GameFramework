@@ -14,12 +14,7 @@ DirectX::XMMATRIX Camera::GetViewMatrix() const
         1.0f
     );
 
-    DirectX::XMVECTOR target = DirectX::XMVectorSet(
-        m_target.x,
-        m_target.y,
-        m_target.z,
-        1.0f
-    );
+    DirectX::XMVECTOR forward = GetForwardDirection();
 
     DirectX::XMVECTOR upDirection = DirectX::XMVectorSet(
         m_upDirection.x,
@@ -28,9 +23,9 @@ DirectX::XMMATRIX Camera::GetViewMatrix() const
         0.0f
     );
 
-    return DirectX::XMMatrixLookAtLH(
+    return DirectX::XMMatrixLookToLH(
         position,
-        target,
+        forward,
         upDirection
     );
 }
@@ -44,3 +39,43 @@ DirectX::XMMATRIX Camera::GetProjectionMatrix() const
         m_farZ
     );
 }
+
+void Camera::Move(float dx, float dy, float dz)
+{
+    m_position.x += dx;
+    m_position.y += dy;
+    m_position.z += dz;
+}
+
+void Camera::Rotate(float deltaPitch, float deltaYaw)
+{
+    m_pitch += deltaPitch;
+    m_yaw += deltaYaw;
+
+    constexpr float maxPitch = DirectX::XMConvertToRadians(89.0f);
+
+    if (m_pitch > maxPitch)
+    {
+        m_pitch = maxPitch;
+    }
+    else if (m_pitch < -maxPitch)
+    {
+        m_pitch = -maxPitch;
+    }
+}
+
+DirectX::XMVECTOR Camera::GetForwardDirection() const
+{
+    DirectX::XMVECTOR forward =
+        DirectX::XMVectorSet(0.0f, 0.0f, 1.0f, 0.0f);
+
+    DirectX::XMMATRIX rotation =
+        DirectX::XMMatrixRotationRollPitchYaw(
+            m_pitch,
+            m_yaw,
+            0.0f
+        );
+
+    return DirectX::XMVector3TransformNormal(forward, rotation);
+}
+

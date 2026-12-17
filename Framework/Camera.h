@@ -10,10 +10,18 @@ public:
 	DirectX::XMMATRIX GetViewMatrix() const;
 	DirectX::XMMATRIX GetProjectionMatrix() const;
 
+	void Move(float dx, float dy, float dz);
+	void Rotate(float deltaPitch, float deltaYaw);
+
+private:
+	DirectX::XMVECTOR GetForwardDirection() const;
+
 private:
 	DirectX::XMFLOAT3 m_position    = { 0.0f, 0.0f, -3.0f };
-	DirectX::XMFLOAT3 m_target      = { 0.0f, 0.0f,  0.0f };
 	DirectX::XMFLOAT3 m_upDirection = { 0.0f, 1.0f,  0.0f };
+
+	float m_pitch = 0.0f;
+	float m_yaw = 0.0f;
 
 	float m_fovDegrees = 60.0f;
 	float m_aspectRatio;
