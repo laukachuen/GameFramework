@@ -2,6 +2,7 @@
 #include "Texture.h"
 #include "Mesh.h"
 #include "Shader.h"
+#include "Camera.h"
 
 #include <cstring>
 #include <stdexcept>
@@ -71,7 +72,7 @@ bool Graphics::InitializeSamplerState()
     return SUCCEEDED(hr);
 }
 
-void Graphics::DrawGeometry(const Mesh& mesh, const Texture& texture, const Shader& shader, float x, float y, float z)
+void Graphics::DrawGeometry(const Mesh& mesh, const Texture& texture, const Shader& shader, const Camera& camera, float x, float y, float z)
 {
     ConstantBuffer cb = {};
     DirectX::XMMATRIX world =
@@ -80,29 +81,9 @@ void Graphics::DrawGeometry(const Mesh& mesh, const Texture& texture, const Shad
         DirectX::XMMatrixRotationY(DirectX::XM_PIDIV4) *
         DirectX::XMMatrixTranslation(x, y, z);
 
-    DirectX::XMVECTOR eyePosition =
-        DirectX::XMVectorSet(0.0f, 0.0f, -3.0f, 1.0f);
+    DirectX::XMMATRIX view = camera.GetViewMatrix();
 
-    DirectX::XMVECTOR focusPosition =
-        DirectX::XMVectorSet(0.0f, 0.0f, 0.0f, 1.0f);
-
-    DirectX::XMVECTOR upDirection =
-        DirectX::XMVectorSet(0.0f, 1.0f, 0.0f, 0.0f);
-
-    DirectX::XMMATRIX view =
-        DirectX::XMMatrixLookAtLH(
-            eyePosition,
-            focusPosition,
-            upDirection
-        );
-
-    DirectX::XMMATRIX projection =
-        DirectX::XMMatrixPerspectiveFovLH(
-            DirectX::XMConvertToRadians(60.0f),
-            800.0f / 600.0f,
-            0.1f,
-            100.0f
-        );
+    DirectX::XMMATRIX projection = camera.GetProjectionMatrix();
 
     DirectX::XMMATRIX transform = world * view * projection;
 

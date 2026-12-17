@@ -8,6 +8,7 @@
 #include "FrameBufferPresenter.h"
 #include "Mesh.h"
 #include "Shader.h"
+#include "Camera.h"
 
 class App
 {
@@ -33,6 +34,7 @@ private:
 
     Window m_wnd;                                 
     Timer m_timer;
+    Camera m_camera;
 
     FrameBuffer m_frameBuffer;
     SoftwareRenderer m_softwareRenderer;

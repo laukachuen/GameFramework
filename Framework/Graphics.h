@@ -8,6 +8,7 @@
 class Texture;
 class Mesh;
 class Shader;
+class Camera;
 
 class Graphics
 {
@@ -21,7 +22,7 @@ public:
     void BeginFrame(float r, float g, float b);
     void EndFrame();
 
-    void DrawGeometry(const Mesh& mesh, const Texture& texture, const Shader& shader, float x, float y, float z);
+    void DrawGeometry(const Mesh& mesh, const Texture& texture, const Shader& shader, const Camera& camera, float x, float y, float z);
 
     ID3D11Device& GetDevice() const;
     ID3D11DeviceContext& GetDeviceContext() const;

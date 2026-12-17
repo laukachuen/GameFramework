@@ -8,6 +8,7 @@
 
 App::App()
     : m_wnd(SCREEN_WIDTH, SCREEN_HEIGHT, L"My Custom Game Framework")
+    , m_camera(static_cast<float>(SCREEN_WIDTH) / SCREEN_HEIGHT)
     , m_frameBuffer(SCREEN_WIDTH, SCREEN_HEIGHT)
     , m_softwareRenderer(m_frameBuffer)
     , m_gameStateMgr(m_wnd.kbd, m_wnd.Gfx(), &m_frameBuffer, &m_softwareRenderer)
@@ -142,9 +143,9 @@ void App::Render()
     m_wnd.Gfx().BindBackBuffer(true);
 
     // Near cube
-    m_wnd.Gfx().DrawGeometry(m_cubeMesh, m_testTexture, m_testShader, -0.15f, 0.0f, 0.0f);
+    m_wnd.Gfx().DrawGeometry(m_cubeMesh, m_testTexture, m_testShader, m_camera, -0.15f, 0.0f, 0.0f);
     // Far cube
-    m_wnd.Gfx().DrawGeometry(m_cubeMesh, m_testTexture, m_testShader, 0.15f, 0.0f, 1.0f);
+    m_wnd.Gfx().DrawGeometry(m_cubeMesh, m_testTexture, m_testShader, m_camera, 0.15f, 0.0f, 1.0f);
 
     m_wnd.Gfx().EndFrame();                        
 }
