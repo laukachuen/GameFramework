@@ -136,22 +136,22 @@ void App::Update(float dt)
     // Translation
     if (m_wnd.kbd.IsKeyHeld('I'))
     {
-        m_camera.Move(0.0f, 0.0f, moveStep);
+        m_camera.MoveLocal(0.0f, 0.0f, moveStep);
     }
 
     if (m_wnd.kbd.IsKeyHeld('K'))
     {
-        m_camera.Move(0.0f, 0.0f, -moveStep);
+        m_camera.MoveLocal(0.0f, 0.0f, -moveStep);
     }
 
     if (m_wnd.kbd.IsKeyHeld('J'))
     {
-        m_camera.Move(-moveStep, 0.0f, 0.0f);
+        m_camera.MoveLocal(-moveStep, 0.0f, 0.0f);
     }
 
     if (m_wnd.kbd.IsKeyHeld('L'))
     {
-        m_camera.Move(moveStep, 0.0f, 0.0f);
+        m_camera.MoveLocal(moveStep, 0.0f, 0.0f);
     }
 
     // Rotation

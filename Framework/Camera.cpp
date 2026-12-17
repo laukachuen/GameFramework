@@ -47,6 +47,22 @@ void Camera::Move(float dx, float dy, float dz)
     m_position.z += dz;
 }
 
+void Camera::MoveLocal(float dx, float dy, float dz)
+{
+    DirectX::XMVECTOR movement =
+        DirectX::XMVectorSet(dx, dy, dz, 0.0f);
+
+    movement = DirectX::XMVector3TransformNormal(
+        movement,
+        GetRotationMatrix()
+    );
+
+    DirectX::XMFLOAT3 offset = {};
+    DirectX::XMStoreFloat3(&offset, movement);
+
+    Move(offset.x, offset.y, offset.z);
+}
+
 void Camera::Rotate(float deltaPitch, float deltaYaw)
 {
     m_pitch += deltaPitch;
@@ -69,13 +85,18 @@ DirectX::XMVECTOR Camera::GetForwardDirection() const
     DirectX::XMVECTOR forward =
         DirectX::XMVectorSet(0.0f, 0.0f, 1.0f, 0.0f);
 
-    DirectX::XMMATRIX rotation =
-        DirectX::XMMatrixRotationRollPitchYaw(
-            m_pitch,
-            m_yaw,
-            0.0f
-        );
+    return DirectX::XMVector3TransformNormal(
+        forward,
+        GetRotationMatrix()
+    );
+}
 
-    return DirectX::XMVector3TransformNormal(forward, rotation);
+DirectX::XMMATRIX Camera::GetRotationMatrix() const
+{
+    return DirectX::XMMatrixRotationRollPitchYaw(
+        m_pitch,
+        m_yaw,
+        0.0f
+    );
 }
 

@@ -11,10 +11,12 @@ public:
 	DirectX::XMMATRIX GetProjectionMatrix() const;
 
 	void Move(float dx, float dy, float dz);
+	void MoveLocal(float dx, float dy, float dz);
 	void Rotate(float deltaPitch, float deltaYaw);
 
 private:
 	DirectX::XMVECTOR GetForwardDirection() const;
+	DirectX::XMMATRIX GetRotationMatrix() const;
 
 private:
 	DirectX::XMFLOAT3 m_position    = { 0.0f, 0.0f, -3.0f };
