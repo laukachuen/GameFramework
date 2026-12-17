@@ -154,7 +154,7 @@ void App::Update(float dt)
         m_camera.MoveLocal(moveStep, 0.0f, 0.0f);
     }
 
-    // Rotation
+    // Keyboard Rotation
     if (m_wnd.kbd.IsKeyHeld(VK_LEFT))
     {
         m_camera.Rotate(0.0f, -rotateStep);
@@ -175,7 +175,19 @@ void App::Update(float dt)
         m_camera.Rotate(rotateStep, 0.0f);
     }
 
+    // Mouse Rotation
+    constexpr float mouseSensitivity = DirectX::XMConvertToRadians(0.15f);
+
+    if (m_wnd.mouse.IsRightPressed())
+    {
+        m_camera.Rotate(
+            m_wnd.mouse.GetDeltaY() * mouseSensitivity,
+            m_wnd.mouse.GetDeltaX() * mouseSensitivity
+        );
+    }
+
     m_wnd.kbd.Update();
+    m_wnd.mouse.Update();
 }
 
 void App::Render()
