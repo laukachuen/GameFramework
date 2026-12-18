@@ -10,12 +10,14 @@ struct VSInput
 {
     float3 position : POSITION;
     float2 uv : TEXCOORD;
+    float3 normal : NORMAL;
 };
 
 struct VSOutput
 {
     float4 position : SV_POSITION;
     float2 uv : TEXCOORD;
+    float3 normal : NORMAL;
 };
 
 VSOutput VS_Main(VSInput input)
@@ -24,7 +26,8 @@ VSOutput VS_Main(VSInput input)
 
     output.position = mul(float4(input.position, 1.0f), transform);
     output.uv = input.uv;
-
+    output.normal = input.normal;
+    
     return output;
 }
 
