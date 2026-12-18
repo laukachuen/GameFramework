@@ -34,5 +34,12 @@ VSOutput VS_Main(VSInput input)
 
 float4 PS_Main(VSOutput input) : SV_TARGET
 {
-    return tex.Sample(samplerState, input.uv);
+    float4 textureColor = tex.Sample(samplerState, input.uv);
+
+    float3 normal = normalize(input.normal);
+    float3 directionToLight = float3(0.0f, 1.0f, 0.0f);
+
+    float diffuse = max(dot(normal, directionToLight), 0.0f);
+
+    return float4(textureColor.rgb * diffuse, textureColor.a);
 }
