@@ -40,6 +40,11 @@ DirectX::XMMATRIX Camera::GetProjectionMatrix() const
     );
 }
 
+DirectX::XMFLOAT3 Camera::GetPosition() const
+{
+    return m_position;
+}
+
 void Camera::Move(float dx, float dy, float dz)
 {
     m_position.x += dx;

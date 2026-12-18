@@ -10,6 +10,8 @@ public:
 	DirectX::XMMATRIX GetViewMatrix() const;
 	DirectX::XMMATRIX GetProjectionMatrix() const;
 
+	DirectX::XMFLOAT3 GetPosition() const;
+
 	void Move(float dx, float dy, float dz);
 	void MoveLocal(float dx, float dy, float dz);
 	void Rotate(float deltaPitch, float deltaYaw);

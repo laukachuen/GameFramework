@@ -90,6 +90,15 @@ void Graphics::DrawGeometry(const Mesh& mesh, const Texture& texture, const Shad
     DirectX::XMStoreFloat4x4(&cb.transform, transform);
     DirectX::XMStoreFloat4x4(&cb.world, world);
 
+    const DirectX::XMFLOAT3 cameraPosition = camera.GetPosition();
+
+    cb.cameraPosition = DirectX::XMFLOAT4(
+        cameraPosition.x,
+        cameraPosition.y,
+        cameraPosition.z,
+        1.0f
+    );
+
     D3D11_MAPPED_SUBRESOURCE mappedResource = {};
     HRESULT hr = m_deviceContext->Map(m_constantBuffer.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &mappedResource);
 
@@ -108,6 +117,7 @@ void Graphics::DrawGeometry(const Mesh& mesh, const Texture& texture, const Shad
     shader.Bind(*m_deviceContext.Get());    
     
     m_deviceContext->VSSetConstantBuffers(0, 1, m_constantBuffer.GetAddressOf());
+    m_deviceContext->PSSetConstantBuffers(0, 1, m_constantBuffer.GetAddressOf());
 
     texture.Bind(*m_deviceContext.Get());
     m_deviceContext->PSSetSamplers(0, 1, m_geometrySamplerState.GetAddressOf());

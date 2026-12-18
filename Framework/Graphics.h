@@ -49,6 +49,7 @@ private:
     {
         DirectX::XMFLOAT4X4 transform;
         DirectX::XMFLOAT4X4 world;
+        DirectX::XMFLOAT4 cameraPosition;
     };
 
 private:

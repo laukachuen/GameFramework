@@ -5,6 +5,7 @@ cbuffer ConstantBuffer : register(b0)
 {
     row_major float4x4 transform;
     row_major float4x4 world;
+    float4 cameraPosition;
 };
 
 struct VSInput
@@ -19,6 +20,7 @@ struct VSOutput
     float4 position : SV_POSITION;
     float2 uv : TEXCOORD;
     float3 normal : NORMAL;
+    float3 worldPosition : TEXCOORD1;
 };
 
 VSOutput VS_Main(VSInput input)
@@ -28,7 +30,8 @@ VSOutput VS_Main(VSInput input)
     output.position = mul(float4(input.position, 1.0f), transform);
     output.uv = input.uv;
     output.normal = mul(float4(input.normal, 0.0f), world).xyz;
-
+    output.worldPosition = mul(float4(input.position, 1.0f), world).xyz;
+    
     return output;
 }
 
@@ -38,12 +41,29 @@ float4 PS_Main(VSOutput input) : SV_TARGET
 
     float3 normal = normalize(input.normal);
     float3 directionToLight = float3(0.0f, 1.0f, 0.0f);
+    float3 viewDirection = normalize(cameraPosition.xyz - input.worldPosition);
+    float3 reflectDirection = reflect(-directionToLight, normal);
 
-    float diffuse = max(dot(normal, directionToLight), 0.0f);
-
+    // Ambient
     float ambient = 0.2f;
 
+    // Diffuse
+    float diffuse = max(dot(normal, directionToLight), 0.0f);
+
+    // Specular
+    float specularStrength = 1.0f;
+    float shininess = 16.0f;
+    float specular = 0.0f;
+
+    if (diffuse > 0.0f)
+    {
+        specular = pow(max(dot(reflectDirection, viewDirection), 0.0f), shininess) * specularStrength;;
+    }
+
+    // Combine lighting
     float lighting = saturate(ambient + diffuse);
 
-    return float4(textureColor.rgb * lighting, textureColor.a);
+    float3 finalColor = textureColor.rgb * lighting + float3(1.0f, 1.0f, 1.0f) * specular;
+
+    return float4(saturate(finalColor), textureColor.a);
 }
