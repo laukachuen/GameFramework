@@ -208,5 +208,22 @@ void App::Render()
     // Far cube
     m_wnd.Gfx().DrawGeometry(m_cubeMesh, m_testTexture, m_testShader, m_camera, 0.15f, 0.0f, 1.0f);
 
+    // Additional test geometry
+    for (int z = 2; z <= 6; z += 2)
+    {
+        for (int x = -2; x <= 2; x += 2)
+        {
+            m_wnd.Gfx().DrawGeometry(
+                m_cubeMesh,
+                m_testTexture,
+                m_testShader,
+                m_camera,
+                static_cast<float>(x),
+                -0.75f,
+                static_cast<float>(z)
+            );
+        }
+    }
+
     m_wnd.Gfx().EndFrame();                        
 }
