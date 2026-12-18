@@ -41,5 +41,9 @@ float4 PS_Main(VSOutput input) : SV_TARGET
 
     float diffuse = max(dot(normal, directionToLight), 0.0f);
 
-    return float4(textureColor.rgb * diffuse, textureColor.a);
+    float ambient = 0.2f;
+
+    float lighting = saturate(ambient + diffuse);
+
+    return float4(textureColor.rgb * lighting, textureColor.a);
 }
