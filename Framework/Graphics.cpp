@@ -88,6 +88,7 @@ void Graphics::DrawGeometry(const Mesh& mesh, const Texture& texture, const Shad
     DirectX::XMMATRIX transform = world * view * projection;
 
     DirectX::XMStoreFloat4x4(&cb.transform, transform);
+    DirectX::XMStoreFloat4x4(&cb.world, world);
 
     D3D11_MAPPED_SUBRESOURCE mappedResource = {};
     HRESULT hr = m_deviceContext->Map(m_constantBuffer.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &mappedResource);

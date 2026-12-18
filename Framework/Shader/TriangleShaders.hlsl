@@ -4,6 +4,7 @@ SamplerState samplerState : register(s0);
 cbuffer ConstantBuffer : register(b0)
 {
     row_major float4x4 transform;
+    row_major float4x4 world;
 };
 
 struct VSInput
@@ -26,8 +27,8 @@ VSOutput VS_Main(VSInput input)
 
     output.position = mul(float4(input.position, 1.0f), transform);
     output.uv = input.uv;
-    output.normal = input.normal;
-    
+    output.normal = mul(float4(input.normal, 0.0f), world).xyz;
+
     return output;
 }
 

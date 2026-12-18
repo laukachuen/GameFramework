@@ -48,6 +48,7 @@ private:
     struct ConstantBuffer
     {
         DirectX::XMFLOAT4X4 transform;
+        DirectX::XMFLOAT4X4 world;
     };
 
 private:
