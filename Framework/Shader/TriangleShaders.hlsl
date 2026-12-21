@@ -8,6 +8,15 @@ cbuffer ConstantBuffer : register(b0)
     float4 cameraPosition;
 };
 
+cbuffer LightConstantBuffer : register(b1)
+{
+    float3 lightDirectionToLight;
+    float lightIntensity;
+
+    float3 lightColor;
+    float lightPadding;
+}
+
 struct VSInput
 {
     float3 position : POSITION;
@@ -40,7 +49,7 @@ float4 PS_Main(VSOutput input) : SV_TARGET
     float4 textureColor = tex.Sample(samplerState, input.uv);
 
     float3 normal = normalize(input.normal);
-    float3 directionToLight = float3(0.0f, 1.0f, 0.0f);
+    float3 directionToLight = normalize(lightDirectionToLight);
     float3 viewDirection = normalize(cameraPosition.xyz - input.worldPosition);
     float3 reflectDirection = reflect(-directionToLight, normal);
 
@@ -57,13 +66,13 @@ float4 PS_Main(VSOutput input) : SV_TARGET
 
     if (diffuse > 0.0f)
     {
-        specular = pow(max(dot(reflectDirection, viewDirection), 0.0f), shininess) * specularStrength;;
+        specular = pow(max(dot(reflectDirection, viewDirection), 0.0f), shininess) * specularStrength;
     }
 
     // Combine lighting
-    float lighting = saturate(ambient + diffuse);
+    float3 lighting = saturate(ambient + lightColor * diffuse * lightIntensity);
 
-    float3 finalColor = textureColor.rgb * lighting + float3(1.0f, 1.0f, 1.0f) * specular;
+    float3 finalColor = textureColor.rgb * lighting + lightColor * specular * lightIntensity;
 
     return float4(saturate(finalColor), textureColor.a);
 }

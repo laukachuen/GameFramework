@@ -33,6 +33,11 @@ Graphics::Graphics(HWND hWnd, int width, int height)
         throw std::runtime_error("Failed to initialize constant buffer.");
     }
 
+    if (!InitializeLightConstantBuffer())
+    {
+        throw std::runtime_error("Failed to initialize light constant buffer.");
+    }
+
     if (!InitializeSamplerState())
     {
         throw std::runtime_error("Failed to initialize sampler state.");
@@ -49,6 +54,23 @@ bool Graphics::InitializeConstantBuffer()
     bd.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
 
     HRESULT hr = m_device->CreateBuffer(&bd, nullptr, m_constantBuffer.GetAddressOf());
+    return SUCCEEDED(hr);
+}
+
+bool Graphics::InitializeLightConstantBuffer()
+{
+    D3D11_BUFFER_DESC bd = {};
+    bd.Usage = D3D11_USAGE_DYNAMIC;
+    bd.ByteWidth = sizeof(LightConstantBuffer);
+    bd.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
+    bd.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
+
+    HRESULT hr = m_device->CreateBuffer(
+        &bd,
+        nullptr,
+        m_lightConstantBuffer.GetAddressOf()
+    );
+
     return SUCCEEDED(hr);
 }
 
@@ -151,6 +173,41 @@ void Graphics::BindBackBuffer(bool enableDepth)
             0
         );
     }
+}
+
+void Graphics::SetDirectionalLight(const DirectionalLight& light)
+{
+    LightConstantBuffer data = {};
+    data.directionToLight = light.directionToLight;
+    data.intensity = light.intensity;
+    data.color = light.color;
+
+    // Upload light data
+    D3D11_MAPPED_SUBRESOURCE mapped = {};
+
+    HRESULT hr = m_deviceContext->Map(
+        m_lightConstantBuffer.Get(),
+        0,
+        D3D11_MAP_WRITE_DISCARD,
+        0,
+        &mapped
+    );
+
+    if (FAILED(hr))
+    {
+        throw std::runtime_error("Failed to map light constant buffer.");
+    }
+
+    memcpy(mapped.pData, &data, sizeof(data));
+
+    m_deviceContext->Unmap(m_lightConstantBuffer.Get(), 0);
+
+    // Bind light constant buffer
+    m_deviceContext->PSSetConstantBuffers(
+        1,
+        1,
+        m_lightConstantBuffer.GetAddressOf()
+    );
 }
 
 bool Graphics::InitializeDeviceAndSwapChain(HWND hWnd, int width, int height)

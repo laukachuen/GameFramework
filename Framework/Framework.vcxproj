@@ -145,6 +145,7 @@
   <ItemGroup>
     <ClInclude Include="Camera.h" />
     <ClInclude Include="Color.h" />
+    <ClInclude Include="DirectionalLight.h" />
     <ClInclude Include="Font.h" />
     <ClInclude Include="FrameBufferPresenter.h" />
     <ClInclude Include="GameState.h" />

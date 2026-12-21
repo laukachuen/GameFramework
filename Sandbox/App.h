@@ -9,6 +9,7 @@
 #include "Mesh.h"
 #include "Shader.h"
 #include "Camera.h"
+#include "DirectionalLight.h"
 
 class App
 {
@@ -35,6 +36,8 @@ private:
     Window m_wnd;                                 
     Timer m_timer;
     Camera m_camera;
+    DirectionalLight m_directionalLight;
+
 
     FrameBuffer m_frameBuffer;
     SoftwareRenderer m_softwareRenderer;

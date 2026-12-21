@@ -204,6 +204,9 @@ void App::Render()
     // Hardware rendering
     m_wnd.Gfx().BindBackBuffer(true);
 
+    // Set light
+    m_wnd.Gfx().SetDirectionalLight(m_directionalLight);
+
     // Near cube
     m_wnd.Gfx().DrawGeometry(m_cubeMesh, m_testTexture, m_testShader, m_camera, -0.15f, 0.0f, 0.0f);
     // Far cube

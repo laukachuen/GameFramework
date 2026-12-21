@@ -3,6 +3,8 @@
 #include <DirectXMath.h>
 #include <wrl/client.h>
 
+#include "DirectionalLight.h"
+
 #pragma comment(lib, "d3d11.lib")
 
 class Texture;
@@ -29,6 +31,8 @@ public:
 
     void BindBackBuffer(bool enableDepth);
 
+    void SetDirectionalLight(const DirectionalLight& light);
+
 private:
     // Core DirectX 11 Initialization
     bool InitializeDeviceAndSwapChain(HWND hWnd, int width, int height);
@@ -41,6 +45,7 @@ private:
 
     // GPU Hardware Rendering
     bool InitializeConstantBuffer(); 
+    bool InitializeLightConstantBuffer(); 
 
     bool InitializeSamplerState();
 
@@ -50,6 +55,15 @@ private:
         DirectX::XMFLOAT4X4 transform;
         DirectX::XMFLOAT4X4 world;
         DirectX::XMFLOAT4 cameraPosition;
+    };
+
+    struct LightConstantBuffer
+    {
+        DirectX::XMFLOAT3 directionToLight;
+        float intensity;
+
+        DirectX::XMFLOAT3 color;
+        float padding;
     };
 
 private:
@@ -64,5 +78,6 @@ private:
 
     // GPU Hardware Rendering
     Microsoft::WRL::ComPtr<ID3D11Buffer>           m_constantBuffer;
+    Microsoft::WRL::ComPtr<ID3D11Buffer>           m_lightConstantBuffer;
     Microsoft::WRL::ComPtr<ID3D11SamplerState>     m_geometrySamplerState;
 };
