@@ -3,6 +3,7 @@
 #include "Mesh.h"
 #include "Shader.h"
 #include "Camera.h"
+#include "Transform.h"
 
 #include <cstring>
 #include <stdexcept>
@@ -94,22 +95,15 @@ bool Graphics::InitializeSamplerState()
     return SUCCEEDED(hr);
 }
 
-void Graphics::DrawGeometry(const Mesh& mesh, const Texture& texture, const Shader& shader, const Camera& camera, float x, float y, float z)
+void Graphics::DrawGeometry(const Mesh& mesh, const Texture& texture, const Shader& shader, const Camera& camera, const Transform& transform)
 {
     ConstantBuffer cb = {};
-    DirectX::XMMATRIX world =
-        DirectX::XMMatrixScaling(0.5f, 0.5f, 0.5f) *
-        DirectX::XMMatrixRotationX(DirectX::XM_PIDIV4) *
-        DirectX::XMMatrixRotationY(DirectX::XM_PIDIV4) *
-        DirectX::XMMatrixTranslation(x, y, z);
-
+    DirectX::XMMATRIX world = transform.GetWorldMatrix();
     DirectX::XMMATRIX view = camera.GetViewMatrix();
-
     DirectX::XMMATRIX projection = camera.GetProjectionMatrix();
+    DirectX::XMMATRIX wvp = world * view * projection;
 
-    DirectX::XMMATRIX transform = world * view * projection;
-
-    DirectX::XMStoreFloat4x4(&cb.transform, transform);
+    DirectX::XMStoreFloat4x4(&cb.wvp, wvp);
     DirectX::XMStoreFloat4x4(&cb.world, world);
 
     const DirectX::XMFLOAT3 cameraPosition = camera.GetPosition();

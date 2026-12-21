@@ -11,6 +11,7 @@ class Texture;
 class Mesh;
 class Shader;
 class Camera;
+class Transform;
 
 class Graphics
 {
@@ -24,7 +25,7 @@ public:
     void BeginFrame(float r, float g, float b);
     void EndFrame();
 
-    void DrawGeometry(const Mesh& mesh, const Texture& texture, const Shader& shader, const Camera& camera, float x, float y, float z);
+    void DrawGeometry(const Mesh& mesh, const Texture& texture, const Shader& shader, const Camera& camera, const Transform& transform);
 
     ID3D11Device& GetDevice() const;
     ID3D11DeviceContext& GetDeviceContext() const;
@@ -52,7 +53,7 @@ private:
 private:
     struct ConstantBuffer
     {
-        DirectX::XMFLOAT4X4 transform;
+        DirectX::XMFLOAT4X4 wvp;
         DirectX::XMFLOAT4X4 world;
         DirectX::XMFLOAT4 cameraPosition;
     };

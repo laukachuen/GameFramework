@@ -3,7 +3,7 @@ SamplerState samplerState : register(s0);
 
 cbuffer ConstantBuffer : register(b0)
 {
-    row_major float4x4 transform;
+    row_major float4x4 wvp;
     row_major float4x4 world;
     float4 cameraPosition;
 };
@@ -36,13 +36,13 @@ VSOutput VS_Main(VSInput input)
 {
     VSOutput output;
 
-    output.position = mul(float4(input.position, 1.0f), transform);
+    output.position = mul(float4(input.position, 1.0f), wvp);
     output.uv = input.uv;
     output.normal = mul(float4(input.normal, 0.0f), world).xyz;
     output.worldPosition = mul(float4(input.position, 1.0f), world).xyz;
     
     return output;
-}
+};
 
 float4 PS_Main(VSOutput input) : SV_TARGET
 {

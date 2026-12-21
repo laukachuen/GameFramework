@@ -1,5 +1,6 @@
 #include "App.h"
 #include "TitleState.h"
+#include "Transform.h"
 
 #include <memory>
 #include <stdexcept>
@@ -207,25 +208,25 @@ void App::Render()
     // Set light
     m_wnd.Gfx().SetDirectionalLight(m_directionalLight);
 
+    Transform transform;
+    transform.SetScale(0.5f, 0.5f, 0.5f);
+    transform.SetRotation(DirectX::XM_PIDIV4, DirectX::XM_PIDIV4, 0.0f);
+
     // Near cube
-    m_wnd.Gfx().DrawGeometry(m_cubeMesh, m_testTexture, m_testShader, m_camera, -0.15f, 0.0f, 0.0f);
+    transform.SetPosition(-0.15f, 0.0f, 0.0f);
+    m_wnd.Gfx().DrawGeometry(m_cubeMesh, m_testTexture, m_testShader, m_camera, transform);
+
     // Far cube
-    m_wnd.Gfx().DrawGeometry(m_cubeMesh, m_testTexture, m_testShader, m_camera, 0.15f, 0.0f, 1.0f);
+    transform.SetPosition(0.15f, 0.0f, 1.0f);
+    m_wnd.Gfx().DrawGeometry(m_cubeMesh, m_testTexture, m_testShader, m_camera, transform);
 
     // Additional test geometry
     for (int z = 2; z <= 6; z += 2)
     {
         for (int x = -2; x <= 2; x += 2)
         {
-            m_wnd.Gfx().DrawGeometry(
-                m_cubeMesh,
-                m_testTexture,
-                m_testShader,
-                m_camera,
-                static_cast<float>(x),
-                -0.75f,
-                static_cast<float>(z)
-            );
+            transform.SetPosition(static_cast<float>(x), -0.75f, static_cast<float>(z));
+            m_wnd.Gfx().DrawGeometry(m_cubeMesh, m_testTexture, m_testShader, m_camera, transform);
         }
     }
 
