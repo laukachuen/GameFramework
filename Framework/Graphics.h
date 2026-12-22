@@ -55,6 +55,7 @@ private:
     {
         DirectX::XMFLOAT4X4 wvp;
         DirectX::XMFLOAT4X4 world;
+        DirectX::XMFLOAT4X4 normalMatrix;
         DirectX::XMFLOAT4 cameraPosition;
     };
 

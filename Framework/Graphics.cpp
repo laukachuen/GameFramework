@@ -103,8 +103,11 @@ void Graphics::DrawGeometry(const Mesh& mesh, const Texture& texture, const Shad
     DirectX::XMMATRIX projection = camera.GetProjectionMatrix();
     DirectX::XMMATRIX wvp = world * view * projection;
 
+    DirectX::XMMATRIX normalMatrix = DirectX::XMMatrixTranspose(DirectX::XMMatrixInverse(nullptr, world));
+
     DirectX::XMStoreFloat4x4(&cb.wvp, wvp);
     DirectX::XMStoreFloat4x4(&cb.world, world);
+    DirectX::XMStoreFloat4x4(&cb.normalMatrix, normalMatrix);
 
     const DirectX::XMFLOAT3 cameraPosition = camera.GetPosition();
 

@@ -5,6 +5,7 @@ cbuffer ConstantBuffer : register(b0)
 {
     row_major float4x4 wvp;
     row_major float4x4 world;
+    row_major float4x4 normalMatrix;
     float4 cameraPosition;
 };
 
@@ -38,7 +39,7 @@ VSOutput VS_Main(VSInput input)
 
     output.position = mul(float4(input.position, 1.0f), wvp);
     output.uv = input.uv;
-    output.normal = mul(float4(input.normal, 0.0f), world).xyz;
+    output.normal = mul(float4(input.normal, 0.0f), normalMatrix).xyz;
     output.worldPosition = mul(float4(input.position, 1.0f), world).xyz;
     
     return output;
