@@ -143,7 +143,7 @@ void Renderer3D::DrawGeometry(ID3D11DeviceContext& context, const Mesh& mesh, co
 
     if (FAILED(hr))
     {
-        return;
+        throw std::runtime_error("Failed to map object constant buffer.");
     }
 
     std::memcpy(mappedResource.pData, &cb, sizeof(cb));
