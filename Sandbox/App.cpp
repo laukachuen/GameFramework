@@ -206,6 +206,7 @@ void App::Render()
     m_wnd.Gfx().BindBackBuffer(true);
 
     // Set light
+    m_wnd.Gfx().SetCamera(m_camera);
     m_wnd.Gfx().SetDirectionalLight(m_directionalLight);
 
     Transform transform;
@@ -214,11 +215,11 @@ void App::Render()
 
     // Near cube
     transform.SetPosition(-0.15f, 0.0f, 0.0f);
-    m_wnd.Gfx().DrawGeometry(m_cubeMesh, m_testTexture, m_testShader, m_camera, transform);
+    m_wnd.Gfx().DrawGeometry(m_cubeMesh, m_testTexture, m_testShader, transform);
 
     // Far cube
     transform.SetPosition(0.15f, 0.0f, 1.0f);
-    m_wnd.Gfx().DrawGeometry(m_cubeMesh, m_testTexture, m_testShader, m_camera, transform);
+    m_wnd.Gfx().DrawGeometry(m_cubeMesh, m_testTexture, m_testShader, transform);
 
     // Additional test geometry
     for (int z = 2; z <= 6; z += 2)
@@ -226,7 +227,7 @@ void App::Render()
         for (int x = -2; x <= 2; x += 2)
         {
             transform.SetPosition(static_cast<float>(x), -0.75f, static_cast<float>(z));
-            m_wnd.Gfx().DrawGeometry(m_cubeMesh, m_testTexture, m_testShader, m_camera, transform);
+            m_wnd.Gfx().DrawGeometry(m_cubeMesh, m_testTexture, m_testShader, transform);
         }
     }
 

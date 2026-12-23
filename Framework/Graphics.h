@@ -25,7 +25,7 @@ public:
     void BeginFrame(float r, float g, float b);
     void EndFrame();
 
-    void DrawGeometry(const Mesh& mesh, const Texture& texture, const Shader& shader, const Camera& camera, const Transform& transform);
+    void DrawGeometry(const Mesh& mesh, const Texture& texture, const Shader& shader, const Transform& transform);
 
     ID3D11Device& GetDevice() const;
     ID3D11DeviceContext& GetDeviceContext() const;
@@ -33,6 +33,7 @@ public:
     void BindBackBuffer(bool enableDepth);
 
     void SetDirectionalLight(const DirectionalLight& light);
+    void SetCamera(const Camera& camera);
 
 private:
     // Core DirectX 11 Initialization
@@ -45,18 +46,17 @@ private:
     void InitializeViewport(int width, int height);
 
     // GPU Hardware Rendering
-    bool InitializeConstantBuffer(); 
+    bool InitializeObjectConstantBuffer();
     bool InitializeLightConstantBuffer(); 
+    bool InitializeCameraConstantBuffer();
 
     bool InitializeSamplerState();
 
 private:
-    struct ConstantBuffer
+    struct ObjectConstantBuffer
     {
-        DirectX::XMFLOAT4X4 wvp;
         DirectX::XMFLOAT4X4 world;
         DirectX::XMFLOAT4X4 normalMatrix;
-        DirectX::XMFLOAT4 cameraPosition;
     };
 
     struct LightConstantBuffer
@@ -66,6 +66,12 @@ private:
 
         DirectX::XMFLOAT3 color;
         float padding;
+    };
+
+    struct CameraConstantBuffer
+    {
+        DirectX::XMFLOAT4X4 viewProjection;
+        DirectX::XMFLOAT4 cameraPosition;
     };
 
 private:
@@ -79,7 +85,8 @@ private:
     Microsoft::WRL::ComPtr<ID3D11DepthStencilState> m_depthStencilState;
 
     // GPU Hardware Rendering
-    Microsoft::WRL::ComPtr<ID3D11Buffer>           m_constantBuffer;
+    Microsoft::WRL::ComPtr<ID3D11Buffer>           m_objectConstantBuffer;
     Microsoft::WRL::ComPtr<ID3D11Buffer>           m_lightConstantBuffer;
+    Microsoft::WRL::ComPtr<ID3D11Buffer>           m_cameraConstantBuffer;
     Microsoft::WRL::ComPtr<ID3D11SamplerState>     m_geometrySamplerState;
 };

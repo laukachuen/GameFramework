@@ -1,12 +1,10 @@
 Texture2D tex : register(t0);
 SamplerState samplerState : register(s0);
 
-cbuffer ConstantBuffer : register(b0)
+cbuffer ObjectConstantBuffer : register(b0)
 {
-    row_major float4x4 wvp;
     row_major float4x4 world;
     row_major float4x4 normalMatrix;
-    float4 cameraPosition;
 };
 
 cbuffer LightConstantBuffer : register(b1)
@@ -16,7 +14,13 @@ cbuffer LightConstantBuffer : register(b1)
 
     float3 lightColor;
     float lightPadding;
-}
+};
+
+cbuffer CameraConstantBuffer : register(b2)
+{
+    row_major float4x4 viewProjection;
+    float4 cameraPosition;
+};
 
 struct VSInput
 {
@@ -37,13 +41,15 @@ VSOutput VS_Main(VSInput input)
 {
     VSOutput output;
 
-    output.position = mul(float4(input.position, 1.0f), wvp);
+    float4 worldPosition = mul(float4(input.position, 1.0f), world);
+
+    output.position = mul(worldPosition, viewProjection);
     output.uv = input.uv;
     output.normal = mul(float4(input.normal, 0.0f), normalMatrix).xyz;
-    output.worldPosition = mul(float4(input.position, 1.0f), world).xyz;
-    
+    output.worldPosition = worldPosition.xyz;
+
     return output;
-};
+}
 
 float4 PS_Main(VSOutput input) : SV_TARGET
 {
