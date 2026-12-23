@@ -32,6 +32,11 @@ App::App()
         throw std::runtime_error("Failed to initialize FrameBufferPresenter.");
     }
 
+    if (!m_renderer3D.Initialize(m_wnd.Gfx().GetDevice()))
+    {
+        throw std::runtime_error("Failed to initialize Renderer3D.");
+    }
+
     const std::vector<Vertex> vertices =
     {
         // Front face
@@ -195,19 +200,21 @@ void App::Update(float dt)
 void App::Render()
 {
     m_wnd.Gfx().BeginFrame(0.0f, 0.0f, 0.0f);
+
     m_gameStateMgr.Draw();
 
-    // Software rendering 
+    ID3D11DeviceContext& context = m_wnd.Gfx().GetDeviceContext();
+
+    // Software rendering
     m_wnd.Gfx().BindBackBuffer(false);
 
-    m_frameBufferPresenter.Present(m_wnd.Gfx().GetDeviceContext(), m_frameBuffer);
+    m_frameBufferPresenter.Present(context, m_frameBuffer);
 
     // Hardware rendering
     m_wnd.Gfx().BindBackBuffer(true);
 
-    // Set light
-    m_wnd.Gfx().SetCamera(m_camera);
-    m_wnd.Gfx().SetDirectionalLight(m_directionalLight);
+    m_renderer3D.SetCamera(context, m_camera);
+    m_renderer3D.SetDirectionalLight(context, m_directionalLight);
 
     Transform transform;
     transform.SetScale(0.5f, 0.5f, 0.5f);
@@ -215,11 +222,11 @@ void App::Render()
 
     // Near cube
     transform.SetPosition(-0.15f, 0.0f, 0.0f);
-    m_wnd.Gfx().DrawGeometry(m_cubeMesh, m_testTexture, m_testShader, transform);
+    m_renderer3D.DrawGeometry(context, m_cubeMesh, m_testTexture, m_testShader, transform);
 
     // Far cube
     transform.SetPosition(0.15f, 0.0f, 1.0f);
-    m_wnd.Gfx().DrawGeometry(m_cubeMesh, m_testTexture, m_testShader, transform);
+    m_renderer3D.DrawGeometry(context, m_cubeMesh, m_testTexture, m_testShader, transform);
 
     // Additional test geometry
     for (int z = 2; z <= 6; z += 2)
@@ -227,9 +234,10 @@ void App::Render()
         for (int x = -2; x <= 2; x += 2)
         {
             transform.SetPosition(static_cast<float>(x), -0.75f, static_cast<float>(z));
-            m_wnd.Gfx().DrawGeometry(m_cubeMesh, m_testTexture, m_testShader, transform);
+
+            m_renderer3D.DrawGeometry(context, m_cubeMesh, m_testTexture, m_testShader, transform);
         }
     }
 
-    m_wnd.Gfx().EndFrame();                        
+    m_wnd.Gfx().EndFrame();
 }

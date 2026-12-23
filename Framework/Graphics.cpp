@@ -1,9 +1,4 @@
 #include "Graphics.h"
-#include "Texture.h"
-#include "Mesh.h"
-#include "Shader.h"
-#include "Camera.h"
-#include "Transform.h"
 
 #include <cstring>
 #include <stdexcept>
@@ -27,145 +22,6 @@ Graphics::Graphics(HWND hWnd, int width, int height)
     }
 
     InitializeViewport(width, height);
-
-    // Hardware Rendering Resources
-    if (!InitializeObjectConstantBuffer())
-    {
-        throw std::runtime_error("Failed to initialize object constant buffer.");
-    }
-
-    if (!InitializeLightConstantBuffer())
-    {
-        throw std::runtime_error("Failed to initialize light constant buffer.");
-    }
-
-    if (!InitializeCameraConstantBuffer())
-    {
-        throw std::runtime_error("Failed to initialize camera constant buffer.");
-    }
-
-    if (!InitializeSamplerState())
-    {
-        throw std::runtime_error("Failed to initialize sampler state.");
-    }
-}
-
-// GPU Hardware Rendering
-bool Graphics::InitializeObjectConstantBuffer()
-{
-    D3D11_BUFFER_DESC bd = {};
-    bd.Usage = D3D11_USAGE_DYNAMIC;
-    bd.ByteWidth = sizeof(ObjectConstantBuffer);
-    bd.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
-    bd.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
-
-    HRESULT hr = m_device->CreateBuffer(
-        &bd,
-        nullptr,
-        m_objectConstantBuffer.GetAddressOf()
-    );
-
-    return SUCCEEDED(hr);
-}
-
-bool Graphics::InitializeLightConstantBuffer()
-{
-    D3D11_BUFFER_DESC bd = {};
-    bd.Usage = D3D11_USAGE_DYNAMIC;
-    bd.ByteWidth = sizeof(LightConstantBuffer);
-    bd.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
-    bd.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
-
-    HRESULT hr = m_device->CreateBuffer(
-        &bd,
-        nullptr,
-        m_lightConstantBuffer.GetAddressOf()
-    );
-
-    return SUCCEEDED(hr);
-}
-
-bool Graphics::InitializeCameraConstantBuffer()
-{
-    D3D11_BUFFER_DESC bd = {};
-    bd.Usage = D3D11_USAGE_DYNAMIC;
-    bd.ByteWidth = sizeof(CameraConstantBuffer);
-    bd.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
-    bd.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
-
-    HRESULT hr = m_device->CreateBuffer(
-        &bd,
-        nullptr,
-        m_cameraConstantBuffer.GetAddressOf()
-    );
-
-    return SUCCEEDED(hr);
-}
-
-bool Graphics::InitializeSamplerState()
-{
-    D3D11_SAMPLER_DESC sampDesc = {};
-
-    sampDesc.Filter = D3D11_FILTER_MIN_MAG_MIP_POINT;
-
-    sampDesc.AddressU = D3D11_TEXTURE_ADDRESS_CLAMP;
-    sampDesc.AddressV = D3D11_TEXTURE_ADDRESS_CLAMP;
-    sampDesc.AddressW = D3D11_TEXTURE_ADDRESS_CLAMP;
-
-    sampDesc.ComparisonFunc = D3D11_COMPARISON_NEVER;
-
-    sampDesc.MinLOD = 0.0f;
-    sampDesc.MaxLOD = D3D11_FLOAT32_MAX;
-
-    HRESULT hr = m_device->CreateSamplerState(&sampDesc, m_geometrySamplerState.GetAddressOf());
-
-    return SUCCEEDED(hr);
-}
-
-void Graphics::DrawGeometry(const Mesh& mesh, const Texture& texture, const Shader& shader, const Transform& transform)
-{
-    ObjectConstantBuffer cb = {};
-    DirectX::XMMATRIX world = transform.GetWorldMatrix();
-
-    DirectX::XMMATRIX normalMatrix = DirectX::XMMatrixTranspose(DirectX::XMMatrixInverse(nullptr, world));
-
-    DirectX::XMStoreFloat4x4(&cb.world, world);
-    DirectX::XMStoreFloat4x4(&cb.normalMatrix, normalMatrix);
-
-    // Upload object data
-    D3D11_MAPPED_SUBRESOURCE mappedResource = {};
-    HRESULT hr = m_deviceContext->Map(
-        m_objectConstantBuffer.Get(), 
-        0, 
-        D3D11_MAP_WRITE_DISCARD, 
-        0, 
-        &mappedResource
-    );
-
-    if (FAILED(hr))
-    {
-        return;
-    }
-
-    std::memcpy(mappedResource.pData, &cb, sizeof(cb));
-
-    m_deviceContext->Unmap(m_objectConstantBuffer.Get(), 0);
-
-    // Set up Input Assembler
-    mesh.Bind(*m_deviceContext.Get());
-    m_deviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-
-    // Bind shader resources
-    shader.Bind(*m_deviceContext.Get());    
-    
-    m_deviceContext->VSSetConstantBuffers(0, 1, m_objectConstantBuffer.GetAddressOf());
-    m_deviceContext->PSSetConstantBuffers(0, 1, m_objectConstantBuffer.GetAddressOf());
-
-    texture.Bind(*m_deviceContext.Get());
-    m_deviceContext->PSSetSamplers(0, 1, m_geometrySamplerState.GetAddressOf());
-
-    // Draw indexed geometry
-    m_deviceContext->DrawIndexed(mesh.GetIndexCount(), 0, 0);
 }
 
 ID3D11Device& Graphics::GetDevice() const
@@ -193,90 +49,6 @@ void Graphics::BindBackBuffer(bool enableDepth)
             0
         );
     }
-}
-
-void Graphics::SetDirectionalLight(const DirectionalLight& light)
-{
-    LightConstantBuffer data = {};
-    data.directionToLight = light.directionToLight;
-    data.intensity = light.intensity;
-    data.color = light.color;
-
-    // Upload light data
-    D3D11_MAPPED_SUBRESOURCE mapped = {};
-
-    HRESULT hr = m_deviceContext->Map(
-        m_lightConstantBuffer.Get(),
-        0,
-        D3D11_MAP_WRITE_DISCARD,
-        0,
-        &mapped
-    );
-
-    if (FAILED(hr))
-    {
-        throw std::runtime_error("Failed to map light constant buffer.");
-    }
-
-    memcpy(mapped.pData, &data, sizeof(data));
-
-    m_deviceContext->Unmap(m_lightConstantBuffer.Get(), 0);
-
-    // Bind light constant buffer
-    m_deviceContext->PSSetConstantBuffers(
-        1,
-        1,
-        m_lightConstantBuffer.GetAddressOf()
-    );
-}
-
-void Graphics::SetCamera(const Camera& camera)
-{
-    CameraConstantBuffer data = {};
-
-    DirectX::XMMATRIX view = camera.GetViewMatrix();
-    DirectX::XMMATRIX projection = camera.GetProjectionMatrix();
-    DirectX::XMMATRIX viewProjection = view * projection;
-
-    DirectX::XMStoreFloat4x4(&data.viewProjection, viewProjection);
-
-    const DirectX::XMFLOAT3 position = camera.GetPosition();
-
-    data.cameraPosition = DirectX::XMFLOAT4(
-        position.x,
-        position.y,
-        position.z,
-        1.0f
-    );
-
-    // Upload camera data
-    D3D11_MAPPED_SUBRESOURCE mapped = {};
-
-    HRESULT hr = m_deviceContext->Map(
-        m_cameraConstantBuffer.Get(),
-        0,
-        D3D11_MAP_WRITE_DISCARD,
-        0,
-        &mapped
-    );
-
-    if (FAILED(hr))
-    {
-        throw std::runtime_error("Failed to map camera constant buffer.");
-    }
-
-    std::memcpy(mapped.pData, &data, sizeof(data));
-
-    m_deviceContext->Unmap(m_cameraConstantBuffer.Get(), 0);
-
-    // Bind camera constant buffer
-    m_deviceContext->VSSetConstantBuffers(
-        2, 1, m_cameraConstantBuffer.GetAddressOf()
-    );
-
-    m_deviceContext->PSSetConstantBuffers(
-        2, 1, m_cameraConstantBuffer.GetAddressOf()
-    );
 }
 
 bool Graphics::InitializeDeviceAndSwapChain(HWND hWnd, int width, int height)
@@ -392,11 +164,10 @@ void Graphics::BeginFrame(float r, float g, float b)
 {
     float color[4] = { r, g, b, 1.0f };
     m_deviceContext->ClearRenderTargetView(m_renderTargetView.Get(), color);
-    // Clear depth stencil buffer
     m_deviceContext->ClearDepthStencilView(m_depthStencilView.Get(), D3D11_CLEAR_DEPTH | D3D11_CLEAR_STENCIL, 1.0f, 0);
 }
 
 void Graphics::EndFrame()
 {
-    m_swapChain->Present(1, 0); // V-Sync enabled
+    m_swapChain->Present(1, 0);
 }

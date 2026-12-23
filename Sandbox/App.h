@@ -10,6 +10,7 @@
 #include "Shader.h"
 #include "Camera.h"
 #include "DirectionalLight.h"
+#include "Renderer3D.h"
 
 class App
 {
@@ -42,6 +43,8 @@ private:
     FrameBuffer m_frameBuffer;
     SoftwareRenderer m_softwareRenderer;
     FrameBufferPresenter m_frameBufferPresenter;
+
+    Renderer3D m_renderer3D;
 
     GameStateManager m_gameStateMgr;
 
